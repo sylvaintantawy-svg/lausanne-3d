@@ -64,7 +64,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-bottom:14px}.kv span{color:var(--mute)}
 #adr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#adr span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
 .act{display:flex;gap:8px;margin-bottom:14px}.act button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:600}
-.act button.p{background:var(--acc);color:#111;border-color:transparent}
+.act button.p{background:var(--ag);color:#fff;border-color:transparent}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute);font-size:13px}
 @media(min-width:760px){#sheet{left:auto;right:66px;top:68px;bottom:auto;transform:translateX(140%);max-height:calc(100vh - 90px)}#sheet.open{transform:none}}
 /* street view */
@@ -294,6 +294,7 @@ function openProject(){select(-1);curLot=null;lotHL(null);
  $('reg').innerHTML=`<div class="act"><button class="p" id="goPres">Présenter le projet</button><button id="goSite">Voir le site</button></div><h3>Les 8 lots</h3><div class="lots">${LOTS.map(lotRow).join('')}</div><p class="note">Couleurs : vert = en vente au prix public (annonces d'octobre et novembre 2026), gris = statut à confirmer par ARTA. Volumes indicatifs, à remplacer par la maquette du projet.</p>`;
  $('adr').innerHTML=BLD.map(b=>`<span>${b.adr} · bât. ${b.k}</span>`).join('');$('annW').style.display='none';
  $('goPres').onclick=()=>present();$('goSite').onclick=()=>siteView();
+ $('goSV').onclick=()=>openSV(46.53098,6.65985,{lat:PROJ.site[1],lng:PROJ.site[0]},'Chemin de Craivavers · Lausanne Lisière');$('goFly').onclick=()=>siteView();
  $('sheet').classList.add('open');$('sheet').scrollTop=0}
 function openLot(id,fly){const l=LOTS.find(x=>x.id===id);if(!l)return;curLot=l;lotHL(id);select(-1);const bd=BLD[l.b];
  $('tt').textContent='Lot '+l.id+' · '+l.p+' pièces';$('sub').textContent=`Bâtiment ${bd.k} · ${LV[l.lv][2]} · ${bd.adr}`;
@@ -301,7 +302,7 @@ function openLot(id,fly){const l=LOTS.find(x=>x.id===id);if(!l)return;curLot=l;l
  $('sts').innerHTML=`<div><b>${l.p}</b><span>pièces</span></div><div><b>${l.m2} m²</b><span>habitables</span></div><div><b>${l.lv?'1er':'Rez'}</b><span>étage</span></div>`;
  $('reg').innerHTML=`<div class="card"><div><span class="pr">${l.price?chf(l.price):ST[l.st][0]}</span><p>${l.txt?esc(l.txt)+' · ':''}${l.price?'prix de l\'annonce, rabais des 50 ans d\'ARTA déjà déduit':'à confirmer avec ARTA'}</p><button data-vue="${l.id}">Vue depuis ce lot</button></div></div><div class="act"><button id="goSun">Soleil sur le lot</button><button id="goProj">Tous les lots</button></div><p class="note">Surface : ${l.price?'annonce ARTA':'registre fédéral (RegBL)'}. Position du lot dans le volume : indicative.</p>`;
  $('adr').innerHTML='';$('annW').style.display='none';
- $('reg').querySelector('[data-vue]').onclick=()=>present('vue');$('goSun').onclick=()=>present('soleil');$('goProj').onclick=()=>openProject();
+ $('reg').querySelector('[data-vue]').onclick=()=>present('vue');$('goSV').onclick=()=>openSV(46.53098,6.65985,{lat:bd.c[1],lng:bd.c[0]},'Lot '+l.id+' · '+bd.adr);$('goFly').onclick=()=>openLot(l.id,true);$('goSun').onclick=()=>present('soleil');$('goProj').onclick=()=>openProject();
  $('sheet').classList.add('open');$('sheet').scrollTop=0;
  if(fly)viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(bd.c[0],bd.c[1],PROJ.ground+GEOID+5),14),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(200),Cesium.Math.toRadians(-18),75),duration:1.4})}
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-lot]');if(b)openLot(b.dataset.lot,true)});
@@ -375,7 +376,7 @@ function select(i,fly,pt){sel=i;highlight(i);if(i<0){$('sheet').classList.remove
  $('reg').innerHTML=rg;
  const ph=PH[i];const fg=$('pho');if(ph){fg.innerHTML=`<img alt="Photo de rue du bâtiment" src="../../ph/${i}.jpg"><figcaption>Photo ${esc(ph[2])} · <a href="https://www.mapillary.com/app/?pKey=${esc(ph[0])}" target="_blank" rel="noopener">Mapillary${ph[1]?' / '+esc(ph[1]):''}</a> · CC BY-SA</figcaption>`;fg.style.display='block'}else{fg.innerHTML='';fg.style.display='none'}
  $('adr').innerHTML=ad.length?ad.slice(0,14).map(a=>`<span>${esc(addrText(a))}</span>`).join('')+(ad.length>14?`<span>+${ad.length-14}</span>`:''):'<span>Aucune adresse officielle</span>';
- $('annW').style.display='none';curLot=null;lotHL(null);$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
+ $('annW').style.display='none';curLot=null;lotHL(null);$('goFly').onclick=()=>{if(sel>=0){const b=B[sel];flyTo(b[0],b[1],Math.max(90,b[5]*2.5),b[4])}};$('goSV').onclick=()=>{if(sel>=0){const b=B[sel];const a=(byB.get(sel)||[])[0];openSV(a?a[3]:b[1],a?a[2]:b[0],{lat:b[1],lng:b[0]},$('tt').textContent)}};$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
 const addrText=a=>`${STREETS[a[0]][0]} ${a[1]}`;
 function flyTo(lon,lat,dist,alt){const g=(alt||450)+GEOID;const off=dist||300;const h=viewer.camera.heading;
  viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(lon,lat,g+10),20),{offset:new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-30),off),duration:1.6})}
