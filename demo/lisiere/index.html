@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Lausanne Lisière · espace promoteur · Lausanne 3D</title>
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+:root{--panel:rgba(13,18,28,.84);--line:rgba(255,255,255,.14);--ink:#eef1f6;--mute:#9ba7bb;--acc:#ffb547}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b1018;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.glass{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
+#map{position:fixed;inset:0}
+.cesium-viewer-bottom{left:auto!important;right:6px;bottom:4px!important}
+.cesium-widget-credits{font-size:10px}
+#top{position:fixed;z-index:5;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{border-radius:14px;padding:9px 13px;flex:none}
+#brand h1{font-size:19px}#brand p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+#sbox{position:relative;flex:1;max-width:460px}
+#q{width:100%;height:48px;border-radius:14px;padding:0 14px 0 40px;font-size:16px;outline:none}
+#q::placeholder{color:var(--mute)}
+#sbox svg{position:absolute;z-index:2;left:13px;top:15px;width:18px;height:18px;opacity:.7;pointer-events:none}
+#res{position:absolute;top:54px;left:0;right:0;border-radius:14px;overflow:hidden auto;display:none;max-height:60vh}
+#res button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;min-height:44px}
+#res button:last-child{border-bottom:0}#res button:hover,#res button.k{background:rgba(255,181,71,.14)}
+#res small{display:block;color:var(--mute);font-size:12px}
+@media(max-width:640px){#brand{display:none}}
+#tools{position:fixed;z-index:4;right:10px;top:68px;display:flex;flex-direction:column;gap:8px}
+#tools button{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:600}
+#tools button.on{background:var(--acc);color:#111;border-color:transparent}
+#tools svg{width:21px;height:21px}
+#hint{position:fixed;z-index:4;left:50%;top:70px;transform:translateX(-50%);border-radius:12px;padding:9px 14px;font-size:13px;display:none;max-width:calc(100% - 90px);text-align:center}
+#help{position:fixed;z-index:3;left:10px;bottom:10px;border-radius:12px;padding:8px 12px;font-size:12px;color:var(--mute);max-width:calc(100% - 150px)}
+#help b{color:var(--ink);font-weight:600}
+#eraL{position:fixed;z-index:3;left:10px;bottom:52px;border-radius:12px;padding:9px 12px;font-size:12px;display:none;line-height:1.7}
+#eraL b{display:block;font-weight:600;margin-bottom:2px}#eraL i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+#load{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);border-radius:16px;padding:18px;text-align:center}
+#load b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:6px}
+#load p{margin:0;color:var(--mute);font-size:13px}
+#keyf{display:none;margin-top:12px;gap:8px}
+#keyf input{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 10px;font-size:15px}
+#keyf button{height:44px;border-radius:10px;border:0;background:var(--acc);color:#111;font-weight:600;padding:0 14px}
+/* sheet */
+#sheet{position:fixed;z-index:7;left:10px;right:10px;bottom:10px;max-width:410px;max-height:64vh;overflow:auto;border-radius:20px;padding:18px;transform:translateY(120%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#sheet.open{transform:none}
+#sheet h2{font-size:23px;padding-right:48px}
+#sub{color:var(--mute);margin:6px 0 14px}
+#x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:21px;z-index:2}
+#pho{margin:-18px -18px 14px;display:none}#pho img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px 20px 0 0;background:#222}
+#pho figcaption{font-size:11px;color:var(--mute);padding:6px 18px 0}#pho a{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.stats b{display:block;font:700 20px/1.1 "Inter Tight",sans-serif}.stats span{font-size:12px;color:var(--mute)}
+#sheet h3{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 8px;font-family:Inter,sans-serif}
+.rows{display:grid;gap:6px;margin-bottom:14px}.r{display:grid;grid-template-columns:4.2em 1fr 2.4em;align-items:center;gap:8px;font-size:13px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-bottom:14px}.kv span{color:var(--mute)}
+#adr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#adr span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
+.act{display:flex;gap:8px;margin-bottom:14px}.act button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:600}
+.act button.p{background:var(--acc);color:#111;border-color:transparent}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute);font-size:13px}
+@media(min-width:760px){#sheet{left:auto;right:66px;top:68px;bottom:auto;transform:translateX(140%);max-height:calc(100vh - 90px)}#sheet.open{transform:none}}
+/* street view */
+#sv{position:fixed;z-index:9;inset:0;display:none;background:#000}
+#sv.open{display:block}
+#pano{position:absolute;inset:0}
+#svx{position:absolute;z-index:3;top:12px;right:12px;height:46px;border-radius:13px;padding:0 16px;font-weight:600;display:flex;align-items:center;gap:8px}
+#svt{position:absolute;z-index:3;top:12px;left:12px;border-radius:12px;padding:8px 12px;font-size:13px;max-width:60%}
+@media(min-width:900px){#sv.open{left:auto;width:55vw;border-left:1px solid var(--line)}}
+/* démo agence */
+:root{--ag:#ab0930}
+#demo{position:fixed;z-index:4;left:10px;top:66px;border-radius:12px;padding:7px 12px;font-size:12px;display:flex;flex-direction:column}
+#demo b{color:#ff6d8a;font-weight:600}#demo span{color:var(--mute)}
+@media(max-width:640px){#demo{top:auto;bottom:52px}}
+#bList{position:fixed;z-index:4;right:10px;top:338px;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--line)}
+#bList svg{width:21px;height:21px}#bList span{position:absolute;top:-6px;right:-6px;background:var(--ag);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:19px;height:19px;display:grid;place-items:center}
+#list{position:fixed;z-index:6;right:66px;top:338px;width:min(340px,calc(100vw - 86px));border-radius:16px;padding:10px;display:none;max-height:60vh;overflow:auto}
+#list.open{display:block}#list h3{font-size:13px;color:var(--mute);margin:4px 6px 8px;font-family:Inter,sans-serif}
+.lc{display:flex;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;align-items:center}
+.lc img{width:84px;height:62px;object-fit:cover;border-radius:10px;flex:none;background:#222}
+.lc b{display:block;font:700 16px "Inter Tight",sans-serif}.lc small{display:block;color:var(--mute);font-size:12px}
+.lc.soon{opacity:.55;cursor:default}
+.card{border:1px solid var(--ag);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.card div{padding:12px}.card .pr{font:700 24px "Inter Tight",sans-serif;color:#fff}
+.card p{margin:4px 0 10px;color:var(--mute);font-size:13px}
+.card button{width:100%;height:48px;border-radius:12px;border:0;background:var(--ag);color:#fff;font-weight:700;font-size:16px}
+/* présentation */
+#pres{position:fixed;inset:0;z-index:20;background:#0b1018;display:none;flex-direction:column}
+#pres.open{display:flex}
+#pres.see{background:transparent;pointer-events:none}#pres.see>*{pointer-events:auto}
+#pres.see #pBody{background:transparent}
+#pH{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px 16px 8px;background:rgba(11,16,24,.92)}
+#pH small{color:#ff6d8a;font-weight:600;font-size:12px}#pH h2{font-size:clamp(20px,3.2vw,30px)}#pH p{margin:4px 0 0;color:var(--mute);font-size:14px}
+#pX{flex:none;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 16px;font-weight:600}
+#pTabs{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;background:rgba(11,16,24,.92)}
+#pTabs button{flex:none;height:44px;border-radius:999px;border:1px solid var(--line);background:none;padding:0 16px;font-weight:600;color:var(--mute)}
+#pTabs button[aria-selected=true]{background:var(--ag);color:#fff;border-color:transparent}
+#pBody{flex:1;overflow:auto;padding:0 16px 20px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{flex:none;width:min(100%,900px);margin:0;scroll-snap-align:center;position:relative}
+.gal img{display:block;width:100%;aspect-ratio:96/50;object-fit:cover;border-radius:14px;background:#222}
+.gal figcaption{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.6)}
+.gal figcaption.v{background:var(--ag);color:#fff}
+.gnav{display:flex;gap:8px;margin:10px 0}.gnav button{height:44px;border-radius:12px;border:1px solid var(--line);background:none;padding:0 16px;font-weight:600}
+.gnav span{margin-left:auto;color:var(--mute);font-size:13px;align-self:center}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:10px}.kpi b{display:block;font:700 20px "Inter Tight",sans-serif}.kpi span{font-size:12px;color:var(--mute)}
+.txt{max-width:70ch;color:#d5dbe6}.txt li{margin-bottom:4px}
+.note{font-size:12px;color:var(--mute);border-left:3px solid var(--ag);padding:6px 10px;margin:12px 0}
+.ctl{position:fixed;left:16px;right:16px;bottom:16px;z-index:21;max-width:520px;border-radius:18px;padding:14px}
+.ctl h3{font-size:16px;margin-bottom:6px}.ctl p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--ag)}
+.ctl .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ctl .row button{height:40px;border-radius:10px;border:1px solid var(--line);background:none;padding:0 12px;font-size:13px;font-weight:600}
+.ctl .row button.on{background:var(--ag);color:#fff;border-color:transparent}
+.sunv{font:700 22px "Inter Tight",sans-serif;color:#ff6d8a}
+.iag{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.iac{margin:0}.iab{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111}
+.iab img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}.iab .b{opacity:0}.iac.before .b{opacity:1}.iac.before .a{opacity:0}
+.iac figcaption{display:flex;flex-direction:column;gap:3px;padding:8px 2px}.iac figcaption b{font:700 16px 'Inter Tight',sans-serif}.iac figcaption span{color:var(--mute);font-size:13px}
+.tg{display:flex!important;gap:6px;margin-top:6px}.tg button{height:40px;border-radius:999px;border:1px solid var(--line);background:none;padding:0 14px;font-weight:600;font-size:13px;color:var(--mute)}.tg button.on{background:var(--ag);color:#fff;border-color:transparent}
+.wait{border:1px dashed var(--ag);border-radius:16px;padding:22px;max-width:640px;margin-top:8px}
+.wait b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:6px}
+.lots{display:grid;gap:6px;margin-bottom:12px}.lot{display:grid;grid-template-columns:12px 2.4em 1fr auto;gap:8px;align-items:center;text-align:left;min-height:44px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);padding:6px 10px;font-size:13px}
+.lot i,.lcard i{width:12px;height:12px;border-radius:50%;display:block}.lot b{font:600 16px Barlow,sans-serif}.lot span{color:var(--mute)}.lot em{font-style:normal;font-weight:600}
+.lgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-top:6px}.lcard{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04);padding:14px}
+.lcard b{font:600 26px Barlow,sans-serif}.lcard span{color:var(--mute);font-size:13px}.lcard em{font-style:normal;font-weight:600;margin-top:6px}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:900px}.reels figure{margin:0}.reels video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#000}.reels figcaption{font-size:14px;padding-top:6px}
+@media(max-width:640px){.reels{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.reels figure{flex:0 0 70%;scroll-snap-align:start}}
+#pH h2,#brand h1,.kpi b,.stats b{font-family:Barlow,sans-serif;font-weight:600}
+.note a{color:#fff}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<header id="top">
+  <div id="brand" class="glass"><h1>Lausanne 3D</h1><p id="st">Chargement…</p></div>
+  <div id="sbox"><input id="q" class="glass" type="search" placeholder="Rue, numéro, lieu…" autocomplete="off" aria-label="Rechercher une adresse ou un lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><div id="res" class="glass" role="listbox"></div></div>
+</header>
+<div id="tools">
+  <button id="bWalk" class="glass" title="Street View : touchez un point" aria-label="Mode Street View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4.5" r="2.2"/><path d="M12 7.5v6M8.5 10.5h7M12 13.5l-3 7M12 13.5l3 7"/></svg></button>
+  <button id="bEra" class="glass" title="Époque de construction" aria-label="Colorer par époque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+  <button id="bNorth" class="glass" title="Nord en haut" aria-label="Nord en haut"><svg viewBox="0 0 24 24"><path d="M12 2l4 10h-8z" fill="#ff5b4a"/><path d="M12 22l-4-10h8z" fill="currentColor" opacity=".6"/></svg></button>
+  <button id="bTop" class="glass" title="Vue du dessus">2D</button>
+  <button id="bHome" class="glass" title="Recentrer" aria-label="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+</div>
+<div id="hint" class="glass">Touchez une rue pour ouvrir Street View</div>
+<div id="eraL" class="glass"><b>Année de construction</b><div><i style="background:#9e4dbd"></i>avant 1919</div><div><i style="background:#4d73d9"></i>1919–1945</div><div><i style="background:#33b3bf"></i>1946–1970</div><div><i style="background:#73cc59"></i>1971–1990</div><div><i style="background:#f2c740"></i>1991–2010</div><div><i style="background:#fa6b40"></i>après 2010</div></div>
+<div id="help" class="glass"></div>
+<div id="load" class="glass"><b>Lausanne 3D</b><p id="lt">Chargement de la ville…</p><form id="keyf"><input id="keyi" placeholder="Clé Google Maps (AIza…)" autocomplete="off"><button>OK</button></form></div>
+
+<aside id="sheet" class="glass" aria-live="polite">
+  <button id="x" aria-label="Fermer">×</button>
+  <figure id="pho"></figure>
+  <h2 id="tt"></h2><p id="sub"></p>
+  <div class="act"><button class="p" id="goSV">Street View</button><button id="goFly">Zoomer</button></div>
+  <div class="stats" id="sts"></div>
+  <div id="reg"></div>
+  <h3>Adresses</h3><div id="adr"></div>
+  <div id="annW"><h3>Annonces dans ce bâtiment</h3>
+  <div id="ann"><div class="empty">Aucune annonce dans ce bâtiment.</div></div></div>
+</aside>
+
+<div id="demo" class="glass"><b>Démo privée · ARTA · Lausanne Lisière</b><span>Volumes indicatifs · images IA non contractuelles</span></div>
+<button id="bList" class="glass" aria-label="Le projet Lausanne Lisière" title="Le projet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/></svg><span id="nList">8</span></button>
+<div id="list" class="glass" aria-live="polite"></div>
+
+<section id="pres" aria-modal="true" role="dialog" aria-labelledby="pT">
+ <header id="pH"><div><small id="pK"></small><h2 id="pT"></h2><p id="pS"></p></div><button id="pX" aria-label="Fermer la présentation">✕ Carte</button></header>
+ <nav id="pTabs" role="tablist"></nav>
+ <div id="pBody"></div>
+</section>
+
+<div id="sv"><div id="pano"></div><div id="svt" class="glass"></div><button id="svx" class="glass">✕ Retour 3D</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Cesium.js"></script>
+<script>
+{
+const KEY_EMBED='AIzaSyCs4hf6kJSgLdgaQNkGTNPHadrQntVBb_g';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOBILE=matchMedia('(pointer:coarse)').matches;
+$('help').innerHTML=MOBILE?'<b>1 doigt</b> se déplacer · <b>2 doigts</b> zoom et rotation · <b>toucher</b> un immeuble':'<b>Clic gauche</b> se déplacer · <b>Ctrl + glisser</b> ou <b>clic droit</b> incliner/tourner · <b>molette</b> zoom · <b>clic</b> sur un immeuble';
+let KEY=KEY_EMBED;try{KEY=new URLSearchParams(location.search).get('key')||KEY||localStorage.getItem('gkey')||''}catch(e){}
+const GEOID=50;
+const MARKS=[["Cathédrale",6.6354,46.5226],["Gare de Lausanne",6.6292,46.517],["Flon",6.6303,46.5207],["Château d'Ouchy",6.6274,46.5067],["Musée Olympique",6.6341,46.5087],["Palais de Rumine",6.6338,46.5236],["Plateforme 10",6.6244,46.5184],["Tour de Sauvabelin",6.6385,46.5353],["CHUV",6.6423,46.5255],["Château Saint-Maire",6.6357,46.5248],["Beau-Rivage Palace",6.6304,46.5079],["Opéra",6.637,46.5181],["Montbenon",6.6267,46.5203],["Tribunal fédéral",6.6442,46.5197],["Pont Bessières",6.6378,46.5212],["Tour Bel-Air",6.6283,46.5222]];
+const GKLAS={1110:'Maison individuelle',1121:'Maison à 2 logements',1122:"Immeuble d'habitation",1130:'Habitat communautaire',1211:'Hôtel',1212:'Hébergement',1220:'Immeuble de bureaux',1230:'Bâtiment commercial',1231:'Restaurant / bar',1241:'Transports',1242:'Garage',1251:'Bâtiment industriel',1252:'Entrepôt',1261:'Culture / loisirs',1262:'Musée / bibliothèque',1263:'Enseignement / recherche',1264:'Santé',1265:'Salle de sport',1272:'Édifice religieux',1273:'Monument historique',1274:'Autre bâtiment',1275:'Hébergement collectif'};
+const GENH={7500:'Aucun',7501:'Pompe à chaleur (air)',7510:'Géothermie',7511:'Sonde géothermique',7512:'Géothermie',7513:'Pompe à chaleur (eau)',7520:'Gaz',7530:'Mazout',7540:'Bois',7541:'Bois',7542:'Pellets',7543:'Plaquettes de bois',7550:'Rejets thermiques',7560:'Électricité',7570:'Solaire thermique',7580:'Chauffage à distance',7581:'Chauffage à distance',7582:'Chauffage à distance',7598:'Indéterminé',7599:'Autre'};
+const CLASSFR={place_of_worship:'Lieu de culte',museum:'Musée',castle:'Château',attraction:'Lieu emblématique',theatre:'Salle de spectacle',stadium:'Stade',college:'École',hospital:'Santé',town_hall:'Bâtiment public',railway:'Gare',library:'Bibliothèque',lodging:'Hôtel',cinema:'Cinéma',shop:'Commerce',restaurant:'Restaurant',cafe:'Café',office:'Bureaux',bank:'Banque',grocery:'Alimentation',bar:'Bar',pharmacy:'Pharmacie'};
+const ERAC=['#999999','#9e4dbd','#4d73d9','#33b3bf','#73cc59','#f2c740','#fa6b40'];
+
+let viewer,B=[],FP=[],ADDR=[],STREETS=[],byB=new Map(),PH={},GRID=new Map(),sel=-1,selEnt=null,eraPrim=null,walk=false;
+
+function askKey(msg){$('lt').textContent=msg;$('keyf').style.display='flex';$('keyf').onsubmit=e=>{e.preventDefault();const k=$('keyi').value.trim();if(!k)return;try{localStorage.setItem('gkey',k)}catch(_){}KEY=k;$('keyf').style.display='none';start()}}
+
+async function start(){
+ if(!KEY){askKey('Collez votre clé Google Maps pour charger la ville 3D.');return}
+ $('lt').textContent='Chargement de la ville…';
+ Cesium.GoogleMaps.defaultApiKey=KEY;
+ viewer=new Cesium.Viewer('map',{baseLayer:false,baseLayerPicker:false,geocoder:false,globe:false,timeline:false,animation:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,requestRenderMode:true,maximumRenderTimeChange:Infinity,msaaSamples:MOBILE?1:4});
+ const sc=viewer.scene;sc.skyAtmosphere.show=true;sc.backgroundColor=Cesium.Color.fromCssColorString('#a9c3dc');
+ if(MOBILE)viewer.resolutionScale=Math.min(1,1.25/devicePixelRatio*1.6);
+ try{
+  const ts=await Cesium.createGooglePhotorealistic3DTileset({onlyUsingWithGoogleGeocoder:true},{maximumScreenSpaceError:MOBILE?24:12,cacheBytes:MOBILE?256e6:768e6});
+  sc.primitives.add(ts);
+  ts.tileFailed.addEventListener(e=>{console.warn(e);});
+ }catch(e){console.error(e);askKey('La clé Google ne fonctionne pas encore (API « Map Tiles » activée ? facturation ?). Réessayez ou collez une autre clé.');return}
+ const cc=sc.screenSpaceCameraController;cc.minimumZoomDistance=8;cc.maximumZoomDistance=9000;cc.enableCollisionDetection=true;
+ home(0);
+ $('load').style.display='none';$('st').textContent='Google 3D · touchez un immeuble';
+ MARKS.forEach(([n,lo,la])=>viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(lo,la,0),label:{text:n,font:'600 14px Inter, sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#0b1018'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,heightReference:Cesium.HeightReference.CLAMP_TO_3D_TILE,pixelOffset:new Cesium.Cartesian2(0,-28),disableDepthTestDistance:Number.POSITIVE_INFINITY,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,6000),scaleByDistance:new Cesium.NearFarScalar(300,1,5000,.7)},point:{pixelSize:9,color:Cesium.Color.fromCssColorString('#ffb547'),outlineColor:Cesium.Color.fromCssColorString('#111'),outlineWidth:2,heightReference:Cesium.HeightReference.CLAMP_TO_3D_TILE,disableDepthTestDistance:Number.POSITIVE_INFINITY}}));
+ const h=new Cesium.ScreenSpaceEventHandler(sc.canvas);
+ h.setInputAction(ev=>onTap(ev.position),Cesium.ScreenSpaceEventType.LEFT_CLICK);
+ loadData();
+}
+function home(d){viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(6.6278,46.5045,820),orientation:{heading:Cesium.Math.toRadians(8),pitch:Cesium.Math.toRadians(-24),roll:0},duration:d??1.8})}
+
+async function loadData(){
+ const [b,f,a,p]=await Promise.all(['../../b.json','../../fp.json','../../a.json','../../ph.json'].map(u=>fetch(u).then(r=>r.json()).catch(()=>null)));
+ B=b?b.b:[];FP=f||[];PH=p||{};
+ if(a){STREETS=a.s;ADDR=a.a;for(const x of ADDR){if(x[4]>=0){if(!byB.has(x[4]))byB.set(x[4],[]);byB.get(x[4]).push(x)}}for(const v of byB.values())v.sort((m,n)=>parseFloat(m[1])-parseFloat(n[1]))}
+ FP.forEach((pl,i)=>{if(!pl)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<pl.length;k+=2){x0=Math.min(x0,pl[k]);x1=Math.max(x1,pl[k]);y0=Math.min(y0,pl[k+1]);y1=Math.max(y1,pl[k+1])}
+  for(let gx=Math.floor(x0/.001);gx<=Math.floor(x1/.001);gx++)for(let gy=Math.floor(y0/.001);gy<=Math.floor(y1/.001);gy++){const k=gx+','+gy;if(!GRID.has(k))GRID.set(k,[]);GRID.get(k).push(i)}});
+ buildIndex();$('st').textContent=`${B.length.toLocaleString('fr-CH')} bâtiments · ${ADDR.length.toLocaleString('fr-CH')} adresses`;
+ placeProject();
+}
+
+/* ===== Espace promoteur : ARTA · Lausanne Lisière ===== */
+const M='media/';
+const PROJ={
+ name:'Lausanne Lisière',dev:'ARTA SA',where:'Chemin de Craivavers 7 et 9 · 1012 Lausanne (Chailly)',
+ contact:'Dorothée Lavieville, directrice commerciale · 076 223 50 50 · vente@arta.ch',
+ site:[6.6600,46.53108],ground:646.5,
+ facts:[['8','logements en PPE'],['2','petits immeubles'],['4.5 – 5.5','pièces'],['Minergie-P','solaire + batteries'],['Automne 2027','livraison prévue']],
+ points:['Deux petits immeubles de 4 logements, dans un quartier calme et vert de Chailly','Grands balcons, grands jardins privatifs pour certains lots','Certification Minergie-P, énergie solaire stockée dans des batteries','Vente directe du constructeur, sans intermédiaire','Frais de notaire et droits de mutation réduits (vente sur plan)'],
+ near:[['Arrêt de bus','88 m'],['Restaurants','264 m'],['École primaire','547 m'],['Commerces','606 m']],
+ gal:[['hero','Les deux immeubles à l\'automne'],['g1','Le retour à la maison'],['g5','Les balcons arrondis'],['g2','La vue depuis le balcon'],['g3','Le séjour'],['g4','La cuisine'],['g7','La chambre'],['g6','La soirée']],
+ reels:[['reel1','Le retour'],['reel2','La vue'],['reel3','Le soir']],
+ src:[['Registre fédéral des bâtiments (RegBL) : EGID 280140223 et 280140224, parcelle 3828, en construction, 3 niveaux, 4 logements chacun','https://map.geo.admin.ch/?swisssearch=Chemin%20de%20Craivavers%207%20Lausanne'],
+      ['Annonce LISIERE.A1','https://www.immobilier.ch/fr/acheter/appartement/vaud/lausanne/arta-architecture-promotion-construction-584/offre-exclusive-50-ans-arta-1204368'],
+      ['Annonce LISIERE.A4','https://www.immobilier.ch/en/buy/apartment/vaud/lausanne/arta-architecture-promotion-construction-584/for-sale-condominium-apartment-1012-lausanne-lisierea4-1256746'],
+      ['Annonce LISIERE.B2','https://www.immobilier.ch/en/buy/apartment/vaud/lausanne/arta-architecture-promotion-construction-584/for-sale-condominium-apartment-1012-lausanne-lisiereb2-1341012']]
+};
+/* Volumes : emprise du RegBL (294 et 274 m²), orientation de la parcelle 3828. Implantation exacte à remplacer par le plan de situation d'ARTA. */
+const BLD=[
+ {k:'A',adr:'Chemin de Craivavers 9',egid:'280140223',fp:[6.6601323,46.5310249,6.6603975,46.5311306,6.6603161,46.531228,6.6600508,46.5311223]},
+ {k:'B',adr:'Chemin de Craivavers 7',egid:'280140224',fp:[6.6598245,46.5309026,6.6600728,46.5310015,6.6599917,46.5310985,6.6597434,46.5309996]}];
+const LV=[[1.2,4.4,'Rez-de-chaussée'],[4.4,7.6,'1er étage']];
+/* side 0 = gauche, 1 = droite (RegBL). st : 'dispo' prix public · 'vente' en vente prix sur demande · 'conf' à confirmer */
+const LOTS=[
+ {id:'A1',b:0,lv:0,side:0,p:'4.5',m2:102,price:1545000,st:'dispo',ref:3,txt:'3 chambres, 2 salles de bain'},
+ {id:'A2',b:0,lv:0,side:1,p:'5.5',m2:132,price:null,st:'conf'},
+ {id:'A3',b:0,lv:1,side:0,p:'4.5',m2:102,price:null,st:'conf'},
+ {id:'A4',b:0,lv:1,side:1,p:'5.5',m2:132,price:1995000,st:'dispo',ref:4,txt:'4 chambres, 3 salles de bain'},
+ {id:'B1',b:1,lv:0,side:0,p:'4.5',m2:108,price:null,st:'conf'},
+ {id:'B2',b:1,lv:0,side:1,p:'4.5',m2:108,price:1467000,st:'dispo',ref:5},
+ {id:'B3',b:1,lv:1,side:0,p:'4.5',m2:108,price:null,st:'conf'},
+ {id:'B4',b:1,lv:1,side:1,p:'4.5',m2:109,price:null,st:'conf'}];
+const ST={dispo:['Disponible','#2fb36a'],vente:['En vente','#e0a526'],conf:['Statut à confirmer','#8a94a6']};
+const chf=n=>'CHF '+n.toLocaleString('fr-CH').replace(/ |\s/g,"'");
+const ACC=Cesium.Color.fromCssColorString('#ab0930');
+let lotEnt=new Map(),curLot=null;
+function half(fp,side){/* coupe le rectangle en deux le long de son grand axe */const p=[];for(let i=0;i<8;i+=2)p.push([fp[i],fp[i+1]]);const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];const m01=m(p[0],p[1]),m32=m(p[3],p[2]);
+ const q=side?[m01,p[1],p[2],m32]:[p[0],m01,m32,p[3]];return q.flat()}
+function placeProject(){
+ const g=PROJ.ground+GEOID;
+ BLD.forEach((bd,bi)=>{
+  viewer.entities.add({polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(bd.fp),height:g-2,extrudedHeight:g+1.2,material:Cesium.Color.fromCssColorString('#d9d4cb').withAlpha(.95)}});
+  viewer.entities.add({polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(bd.fp),height:g+7.6,extrudedHeight:g+8.6,material:Cesium.Color.fromCssColorString('#ece8e1').withAlpha(.97),outline:false}});
+  const c=[0,0];for(let i=0;i<8;i+=2){c[0]+=bd.fp[i]/4;c[1]+=bd.fp[i+1]/4}bd.c=c;
+  viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(c[0],c[1],g+12),label:{text:'Bâtiment '+bd.k,font:'600 14px Barlow, sans-serif',fillColor:Cesium.Color.WHITE,showBackground:true,backgroundColor:ACC,backgroundPadding:new Cesium.Cartesian2(9,5),disableDepthTestDistance:Number.POSITIVE_INFINITY,scaleByDistance:new Cesium.NearFarScalar(100,1.1,3000,.6)}});
+ });
+ LOTS.forEach(l=>{const bd=BLD[l.b],[z0,z1]=LV[l.lv];
+  const e=viewer.entities.add({lot:l.id,polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(half(bd.fp,l.side)),height:g+z0+.05,extrudedHeight:g+z1-.05,material:Cesium.Color.fromCssColorString(ST[l.st][1]).withAlpha(.78),outline:true,outlineColor:Cesium.Color.WHITE}});
+  e.lot=l.id;lotEnt.set(l.id,e)});
+ viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(PROJ.site[0],PROJ.site[1],g+22),label:{text:'Lausanne Lisière · ARTA',font:'600 17px Barlow, sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#0b1018'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-10),disableDepthTestDistance:Number.POSITIVE_INFINITY,scaleByDistance:new Cesium.NearFarScalar(150,1.1,6000,.7)}});
+ viewer.scene.requestRender();
+ setTimeout(()=>siteView(2.4),600);
+}
+function siteView(d){viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(PROJ.site[0],PROJ.site[1],PROJ.ground+GEOID+5),30),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20),Cesium.Math.toRadians(-28),190),duration:d??1.8})}
+function lotHL(id){lotEnt.forEach((e,k)=>{const l=LOTS.find(x=>x.id===k);e.polygon.material=Cesium.Color.fromCssColorString(k===id?'#ab0930':ST[l.st][1]).withAlpha(k===id?.95:.78)});viewer.scene.requestRender()}
+const lotRow=l=>`<button class="lot" data-lot="${l.id}"><i style="background:${ST[l.st][1]}"></i><b>${l.id}</b><span>${l.p} p. · ${l.m2} m² · ${LV[l.lv][2].replace('Rez-de-chaussée','rez')}</span><em>${l.price?chf(l.price):ST[l.st][0]}</em></button>`;
+function openProject(){select(-1);curLot=null;lotHL(null);
+ $('tt').textContent=PROJ.name;$('sub').textContent=PROJ.dev+' · '+PROJ.where;
+ $('pho').innerHTML=`<img src="${M}hero.jpg" alt="Les deux immeubles de Lausanne Lisière, image IA d'après les rendus officiels"><figcaption>Image générée par IA d'après les rendus officiels · non contractuelle</figcaption>`;$('pho').style.display='block';
+ $('sts').innerHTML=PROJ.facts.slice(0,3).map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')+`<div><b>3</b><span>lots au prix public</span></div><div><b>2027</b><span>livraison (automne)</span></div><div><b>P</b><span>Minergie</span></div>`;
+ $('reg').innerHTML=`<div class="act"><button class="p" id="goPres">Présenter le projet</button><button id="goSite">Voir le site</button></div><h3>Les 8 lots</h3><div class="lots">${LOTS.map(lotRow).join('')}</div><p class="note">Couleurs : vert = en vente au prix public (annonces d'octobre et novembre 2026), gris = statut à confirmer par ARTA. Volumes indicatifs, à remplacer par la maquette du projet.</p>`;
+ $('adr').innerHTML=BLD.map(b=>`<span>${b.adr} · bât. ${b.k}</span>`).join('');$('annW').style.display='none';
+ $('goPres').onclick=()=>present();$('goSite').onclick=()=>siteView();
+ $('sheet').classList.add('open');$('sheet').scrollTop=0}
+function openLot(id,fly){const l=LOTS.find(x=>x.id===id);if(!l)return;curLot=l;lotHL(id);select(-1);const bd=BLD[l.b];
+ $('tt').textContent='Lot '+l.id+' · '+l.p+' pièces';$('sub').textContent=`Bâtiment ${bd.k} · ${LV[l.lv][2]} · ${bd.adr}`;
+ const img=['g3','g4','g7','g6'][LOTS.indexOf(l)%4];$('pho').innerHTML=`<img src="${M}${img}.jpg" alt="Intérieur type, image IA"><figcaption>Intérieur type · image IA d'après les rendus officiels · non contractuelle</figcaption>`;$('pho').style.display='block';
+ $('sts').innerHTML=`<div><b>${l.p}</b><span>pièces</span></div><div><b>${l.m2} m²</b><span>habitables</span></div><div><b>${l.lv?'1er':'Rez'}</b><span>étage</span></div>`;
+ $('reg').innerHTML=`<div class="card"><div><span class="pr">${l.price?chf(l.price):ST[l.st][0]}</span><p>${l.txt?esc(l.txt)+' · ':''}${l.price?'prix de l\'annonce, rabais des 50 ans d\'ARTA déjà déduit':'à confirmer avec ARTA'}</p><button data-vue="${l.id}">Vue depuis ce lot</button></div></div><div class="act"><button id="goSun">Soleil sur le lot</button><button id="goProj">Tous les lots</button></div><p class="note">Surface : ${l.price?'annonce ARTA':'registre fédéral (RegBL)'}. Position du lot dans le volume : indicative.</p>`;
+ $('adr').innerHTML='';$('annW').style.display='none';
+ $('reg').querySelector('[data-vue]').onclick=()=>present('vue');$('goSun').onclick=()=>present('soleil');$('goProj').onclick=()=>openProject();
+ $('sheet').classList.add('open');$('sheet').scrollTop=0;
+ if(fly)viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(bd.c[0],bd.c[1],PROJ.ground+GEOID+5),14),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(200),Cesium.Math.toRadians(-18),75),duration:1.4})}
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-lot]');if(b)openLot(b.dataset.lot,true)});
+$('bList').onclick=()=>openProject();
+
+/* présentation tablette */
+let tab='film',sunOn=false;
+const TABS=[['film','Film'],['galerie','Galerie'],['lots','Les lots'],['vue','Vue depuis un lot'],['soleil','Soleil'],['quartier','Quartier'],['projet','Le projet']];
+function present(t){$('pK').textContent=PROJ.dev+' · espace promoteur';$('pT').textContent=PROJ.name;$('pS').textContent='8 logements Minergie-P · 4.5 à 5.5 pièces · Chailly · livraison automne 2027';
+ $('pres').classList.add('open');$('sheet').classList.remove('open');showTab(t||'film')}
+function lotPick(){return `<div class="row" id="lp">${LOTS.map(l=>`<button data-lp="${l.id}" class="${curLot&&curLot.id===l.id?'on':''}">${l.id}</button>`).join('')}</div>`}
+function lotEye(l){const bd=BLD[l.b];const lvh=LV[l.lv][0]+1.6;/* œil au centre de la moitié du lot, côté balcon */const h=half(bd.fp,l.side);let x=0,y=0;for(let i=0;i<8;i+=2){x+=h[i]/4;y+=h[i+1]/4}return{lon:x,lat:y,alt:PROJ.ground+GEOID+lvh}}
+function eye(l,head,pitch=-4,back=0){const e=lotEye(l),r=Cesium.Math.toRadians(head);const lat=e.lat+Math.cos(r)*(9-back)/111000,lon=e.lon+Math.sin(r)*(9-back)/76000;
+ viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(lon,lat,e.alt+(back?back*.7:0)),orientation:{heading:r,pitch:Cesium.Math.toRadians(pitch),roll:0},duration:1.6})}
+function showTab(t){tab=t;const see=(t==='vue'||t==='soleil');$('pres').classList.toggle('see',see);
+ $('pTabs').innerHTML=TABS.map(([k,v])=>`<button role="tab" aria-selected="${k===t}" data-t="${k}">${v}</button>`).join('');
+ document.querySelectorAll('.ctl').forEach(n=>n.remove());if(t!=='soleil')sunMode(false);
+ const P=PROJ;if(!curLot)curLot=LOTS[3];
+ if(t==='film'){$('pBody').innerHTML=`<div class="reels">${P.reels.map(r=>`<figure><video src="${M}${r[0]}.mp4" poster="${M}${r[0]}.jpg" controls playsinline preload="none"></video><figcaption>${esc(r[1])}</figcaption></figure>`).join('')}</div><p class="note">Trois reels verticaux de 10 secondes, générés par IA d'après les rendus officiels de Lausanne Lisière · non contractuels. Le film de 47 secondes s'ajoute ici de la même façon.</p>`}
+ if(t==='galerie'){$('pBody').innerHTML=`<div class="gal" id="gal">${P.gal.map(g=>`<figure><img src="${M}${g[0]}.jpg" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}</figcaption></figure>`).join('')}</div><div class="gnav"><button data-g="-1">‹ Précédente</button><button data-g="1">Suivante ›</button><span>${P.gal.length} images IA d'après les rendus officiels · non contractuelles</span></div>`}
+ if(t==='lots'){$('pBody').innerHTML=`<div class="lgrid">${LOTS.map(l=>`<button class="lcard" data-open="${l.id}"><i style="background:${ST[l.st][1]}"></i><b>${l.id}</b><span>${l.p} pièces · ${l.m2} m²</span><span>Bât. ${BLD[l.b].k} · ${LV[l.lv][2]}</span><em>${l.price?chf(l.price):ST[l.st][0]}</em></button>`).join('')}</div><p class="note">Prix publics relevés sur les annonces ARTA (octobre et novembre 2026), rabais des 50 ans déjà déduit. Les lots en gris sont vendus, réservés ou hors annonce : statut à confirmer par ARTA. Surfaces des autres lots : registre fédéral des bâtiments.</p>`}
+ if(t==='quartier'){$('pBody').innerHTML=`<div class="kpi">${P.near.map(n=>`<div><b>${n[1]}</b><span>${n[0]}</span></div>`).join('')}</div><p class="txt">Distances à pied annoncées pour le projet. Sur la carte, le bouton Street View montre la rue réelle autour du chantier, et la ville 3D montre ce qui entoure les deux immeubles.</p><div class="act" style="max-width:520px"><button class="p" id="qSV">Street View du chemin de Craivavers</button><button id="qSite">Voir le site en 3D</button></div>`;
+  $('qSV').onclick=()=>{openSV(46.53098,6.65985,{lat:PROJ.site[1],lng:PROJ.site[0]},'Chemin de Craivavers · chantier Lausanne Lisière')};$('qSite').onclick=()=>{$('pX').click();siteView()}}
+ if(t==='projet'){$('pBody').innerHTML=`<div class="kpi">${P.facts.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div><ul class="txt">${P.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><p class="note">Contact vente : ${esc(P.contact)}</p><h3 style="margin:16px 0 8px">Sources</h3><ul class="txt">${P.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener" style="color:#fff">${esc(s[0])}</a></li>`).join('')}</ul><p class="note">Démonstration réalisée sans commande, à partir des visuels et données publics du projet. Volumes 3D indicatifs : emprise et nombre de niveaux du registre fédéral, implantation à caler sur le plan de situation.</p>`}
+ if(t==='vue'){const l=curLot;eye(l,200);const c=document.createElement('div');c.className='ctl glass';c.innerHTML=`<h3>Vue depuis le lot <span id="vl">${l.id}</span></h3><p>Simulation dans la ville 3D, à hauteur du ${LV[l.lv][2].toLowerCase()}. Faites glisser pour regarder autour.</p>${lotPick()}<div class="row" id="vh"><button data-h="200" class="on">Lac (sud-ouest)</button><button data-h="140">Alpes (sud-est)</button><button data-h="20">Forêt (nord)</button><button data-h="290">Ouest</button></div>`;document.body.appendChild(c);
+  let hd=200;c.addEventListener('click',e=>{const h=e.target.closest('[data-h]'),p=e.target.closest('[data-lp]');
+   if(h){hd=+h.dataset.h;c.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x===h))}
+   if(p){curLot=LOTS.find(x=>x.id===p.dataset.lp);lotHL(curLot.id);c.querySelectorAll('[data-lp]').forEach(x=>x.classList.toggle('on',x===p));$('vl').textContent=curLot.id}
+   if(h||p)eye(curLot,hd)});$('pBody').innerHTML=''}
+ if(t==='soleil'){eye(curLot,200,-30,70);sunMode(true);const c=document.createElement('div');c.className='ctl glass';c.innerHTML=`<h3>Soleil sur les deux immeubles</h3><p>Ombres simulées selon la date et l'heure (position du soleil calculée pour Chailly).</p><div class="sunv" id="sunv"></div><input type="range" id="sh" min="6" max="21" step=".25" value="15" aria-label="Heure"><div class="row" id="sd"><button data-d="2026-12-21">21 déc.</button><button data-d="2026-03-20">20 mars</button><button data-d="2026-06-21" class="on">21 juin</button><button data-d="2026-09-22">22 sept.</button></div>`;document.body.appendChild(c);
+  let day='2026-06-21';const up=()=>setSun(day,+$('sh').value);$('sh').oninput=up;$('sd').onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;day=d.dataset.d;$('sd').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===d));up()};up();$('pBody').innerHTML=''}
+}
+$('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});
+$('pBody').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){$('pres').classList.remove('open','see');document.querySelectorAll('.ctl').forEach(n=>n.remove());sunMode(false);openLot(o.dataset.open,true);return}
+ const g=e.target.closest('[data-g]');if(!g)return;const G=$('gal');G.scrollBy({left:+g.dataset.g*G.clientWidth*.9,behavior:'smooth'})});
+$('pX').onclick=()=>{$('pres').classList.remove('open','see');document.querySelectorAll('.ctl').forEach(n=>n.remove());sunMode(false);if(curLot)openLot(curLot.id,false);else openProject()};
+function fromWindow(b,head=180,pitch=-6,back=0){const hgt=b[4]+b[5]+GEOID+2.5;const r=Cesium.Math.toRadians(head);
+ const lat=b[1]-Math.cos(r)*back/111000,lon=b[0]-Math.sin(r)*back/76000;
+ viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(lon,lat,hgt+(back?back*.6:0)),orientation:{heading:r,pitch:Cesium.Math.toRadians(pitch),roll:0},duration:1.6})}
+function sunMode(on){if(!viewer||sunOn===on)return;sunOn=on;viewer.shadows=on;{const P=viewer.scene.primitives;for(let k=0;k<P.length;k++){const p=P.get(k);if(p instanceof Cesium.Cesium3DTileset)p.shadows=on?Cesium.ShadowMode.ENABLED:Cesium.ShadowMode.DISABLED}}
+ if(on){viewer.scene.light=new Cesium.SunLight();viewer.shadowMap.softShadows=true;viewer.shadowMap.size=MOBILE?1024:2048;viewer.shadowMap.maximumDistance=1500}viewer.scene.requestRender()}
+function sunPos(d,lat,lon){const rad=Math.PI/180,J=d/864e5+2440587.5-2451545,M=(357.5291+.98560028*J)*rad,C=(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))*rad,L=M+C+(102.9372*rad)+Math.PI,dec=Math.asin(Math.sin(L)*Math.sin(23.4397*rad)),ra=Math.atan2(Math.sin(L)*Math.cos(23.4397*rad),Math.cos(L)),th=(280.16+360.9856235*J)*rad+lon*rad,H=th-ra,ph=lat*rad;
+ const alt=Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(H)),az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(ph)-Math.tan(dec)*Math.cos(ph));return{alt:alt/rad,az:(az/rad+180)%360}}
+function setSun(day,h){const [y,mo,dd]=day.split('-').map(Number);const off=(mo>3&&mo<10)||(mo===3&&dd>=29)?2:1;const hh=Math.floor(h),mm=Math.round((h-hh)*60);
+ const t=new Date(Date.UTC(y,mo-1,dd,hh-off,mm));viewer.clock.currentTime=Cesium.JulianDate.fromDate(t);viewer.clock.shouldAnimate=false;
+ const e=lotEye(curLot),s=sunPos(t,e.lat,e.lon);const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(s.az/45)%8];
+ $('sunv').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · `+(s.alt>0?`soleil à ${Math.round(s.alt)}° (${dir})`+'':'soleil couché');viewer.scene.requestRender()}
+function inPoly(x,y,pl){let c=false;for(let i=0,j=pl.length-2;i<pl.length;j=i,i+=2){const xi=pl[i],yi=pl[i+1],xj=pl[j],yj=pl[j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function bAt(lon,lat){const c=GRID.get(Math.floor(lon/.001)+','+Math.floor(lat/.001))||[];for(const i of c)if(inPoly(lon,lat,FP[i]))return i;
+ let best=-1,bd=1e9;for(const i of c){const b=B[i];const d=Math.hypot((b[0]-lon)*76000,(b[1]-lat)*111000);if(d<bd){bd=d;best=i}}return bd<12?best:-1}
+
+function onTap(pos){
+ const sc=viewer.scene;if(!sc.pickPositionSupported)return;
+ const p=sc.pickPosition(pos);if(!p){console.log('tap: no pick');return}const c=Cesium.Cartographic.fromCartesian(p);const lon=Cesium.Math.toDegrees(c.longitude),lat=Cesium.Math.toDegrees(c.latitude);
+ if(walk){setWalk(false);openSV(lat,lon,null);return}
+ const pk=sc.pick(pos);if(pk&&pk.id&&pk.id.lot){openLot(pk.id.lot,false);return}
+ const i=bAt(lon,lat);console.log('tap',lon.toFixed(5),lat.toFixed(5),i);select(i,false,{lon,lat});
+}
+function highlight(i){if(selEnt){viewer.entities.remove(selEnt);selEnt=null}if(i<0||!FP[i])return;const pl=FP[i];
+ selEnt=viewer.entities.add({polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(pl),classificationType:Cesium.ClassificationType.CESIUM_3D_TILE,material:Cesium.Color.fromCssColorString('#ffb547').withAlpha(.5)}});viewer.scene.requestRender()}
+let lastTap=null;
+function select(i,fly,pt){sel=i;highlight(i);if(i<0){$('sheet').classList.remove('open');lastTap=pt||null;return}
+ const b=B[i];lastTap={lon:b[0],lat:b[1]};const ad=byB.get(i)||[];
+ const nm=b[2]||(ad[0]?addrText(ad[0]):'Bâtiment');
+ const kind=b[3]?(CLASSFR[b[3]]||''):(b[12]&&GKLAS[b[12]])||'Bâtiment';
+ $('tt').textContent=nm;$('sub').textContent=[kind,ad[0]&&b[2]?addrText(ad[0]):'',ad[0]?STREETS[ad[0][0]][1].replace(/^\d+\s*/,''):''].filter(Boolean).join(' · ');
+ const H=b[5],fl=b[10]||Math.max(1,Math.round((H-1.5)/3.1)),yr=b[8];
+ $('sts').innerHTML=`<div><b>${Math.round(H)} m</b><span>hauteur</span></div><div><b>${b[10]?fl:'~'+fl}</b><span>${b[10]?'étages (registre)':'niveaux estimés'}</span></div><div><b>${yr?(b[9]?yr:'~'+yr):'—'}</b><span>construction</span></div><div><b>${b[11]||'—'}</b><span>logement${b[11]>1?'s':''}</span></div><div><b>${b[4]} m</b><span>altitude</span></div><div><b>${b[6]?b[6].toLocaleString('fr-CH'):'—'} m²</b><span>emprise</span></div>`;
+ let rg='';if(b[14]&&b[11]){const rh=String(b[14]).split(',').map(Number);const mx=Math.max(...rh,1);rg+='<h3>Logements par nombre de pièces</h3><div class="rows">'+rh.map((c,k)=>c?`<div class="r"><span>${k===5?'6 p. +':(k+1)+' p.'}</span><div class="bar"><i style="width:${c/mx*100}%"></i></div><b>${c}</b></div>`:'').join('')+'</div>'}
+ if(b[8]){rg+='<div class="kv">'+(b[15]?`<span>Surfaces</span><b>${b[15]===b[16]?b[15]+' m²':b[15]+' à '+b[16]+' m² (moy. '+b[17]+' m²)'}</b>`:'')+(b[13]&&GENH[b[13]]?`<span>Chauffage</span><b>${GENH[b[13]]}</b>`:'')+'</div>'}
+ $('reg').innerHTML=rg;
+ const ph=PH[i];const fg=$('pho');if(ph){fg.innerHTML=`<img alt="Photo de rue du bâtiment" src="../../ph/${i}.jpg"><figcaption>Photo ${esc(ph[2])} · <a href="https://www.mapillary.com/app/?pKey=${esc(ph[0])}" target="_blank" rel="noopener">Mapillary${ph[1]?' / '+esc(ph[1]):''}</a> · CC BY-SA</figcaption>`;fg.style.display='block'}else{fg.innerHTML='';fg.style.display='none'}
+ $('adr').innerHTML=ad.length?ad.slice(0,14).map(a=>`<span>${esc(addrText(a))}</span>`).join('')+(ad.length>14?`<span>+${ad.length-14}</span>`:''):'<span>Aucune adresse officielle</span>';
+ $('annW').style.display='none';curLot=null;lotHL(null);$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
+const addrText=a=>`${STREETS[a[0]][0]} ${a[1]}`;
+function flyTo(lon,lat,dist,alt){const g=(alt||450)+GEOID;const off=dist||300;const h=viewer.camera.heading;
+ viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(lon,lat,g+10),20),{offset:new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-30),off),duration:1.6})}
+$('x').onclick=()=>select(-1);
+$('goFly').onclick=()=>{if(sel>=0){const b=B[sel];flyTo(b[0],b[1],Math.max(90,b[5]*2.5),b[4])}};
+$('goSV').onclick=()=>{if(sel>=0){const b=B[sel];const a=(byB.get(sel)||[])[0];openSV(a?a[3]:b[1],a?a[2]:b[0],{lat:b[1],lng:b[0]},$('tt').textContent)}};
+
+/* Street View */
+let gmLoaded=null,pano=null;
+function loadGM(){if(gmLoaded)return gmLoaded;gmLoaded=new Promise((ok,ko)=>{window.__gmok=ok;const s=document.createElement('script');s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&loading=async&callback=__gmok&language=fr&region=CH`;s.onerror=ko;document.head.appendChild(s)});return gmLoaded}
+async function openSV(lat,lng,look,title){
+ $('sv').classList.add('open');$('svt').textContent='Recherche de la vue la plus proche…';
+ try{await loadGM()}catch(e){$('svt').textContent='Street View indisponible (API Maps JavaScript non activée ?)';return}
+ const {StreetViewService,StreetViewPanorama,StreetViewSource}=await google.maps.importLibrary('streetView');
+ if(!pano)pano=new StreetViewPanorama($('pano'),{addressControl:false,fullscreenControl:false,motionTracking:false,motionTrackingControl:false,panControl:!MOBILE,zoomControl:!MOBILE,showRoadLabels:true});
+ new StreetViewService().getPanorama({location:{lat,lng},radius:80,source:StreetViewSource.OUTDOOR,preference:'nearest'},(d,st)=>{
+  if(st!=='OK'){$('svt').textContent='Pas de Street View à moins de 80 m ici';return}
+  pano.setPano(d.location.pano);const p=d.location.latLng;let hd=0;
+  const t=look||{lat,lng};if(look){const y=Math.sin((t.lng-p.lng())*Math.PI/180)*Math.cos(t.lat*Math.PI/180),x=Math.cos(p.lat()*Math.PI/180)*Math.sin(t.lat*Math.PI/180)-Math.sin(p.lat()*Math.PI/180)*Math.cos(t.lat*Math.PI/180)*Math.cos((t.lng-p.lng())*Math.PI/180);hd=Math.atan2(y,x)*180/Math.PI}
+  pano.setPov({heading:hd,pitch:look?12:0});pano.setZoom(look?.6:1);pano.setVisible(true);
+  $('svt').textContent=title||d.location.description||'Street View';});
+}
+$('svx').onclick=()=>{$('sv').classList.remove('open');viewer&&viewer.scene.requestRender()};
+function setWalk(v){walk=v;$('bWalk').classList.toggle('on',v);$('hint').style.display=v?'block':'none'}
+$('bWalk').onclick=()=>setWalk(!walk);
+
+/* era overlay */
+$('bEra').onclick=()=>{const on=!$('bEra').classList.contains('on');$('bEra').classList.toggle('on',on);$('eraL').style.display=on?'block':'none';
+ if(on&&!eraPrim){const inst=[];FP.forEach((pl,i)=>{if(!pl||!B[i])return;const e=B[i][18]||0;if(!e)return;try{inst.push(new Cesium.GeometryInstance({geometry:new Cesium.PolygonGeometry({polygonHierarchy:new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(pl)),height:0,extrudedHeight:1400}),attributes:{color:Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(ERAC[e]).withAlpha(.55))}}))}catch(_){}});
+  eraPrim=viewer.scene.primitives.add(new Cesium.ClassificationPrimitive({geometryInstances:inst,classificationType:Cesium.ClassificationType.CESIUM_3D_TILE,asynchronous:true}))}
+ if(eraPrim)eraPrim.show=on;viewer.scene.requestRender()};
+$('bNorth').onclick=()=>{const c=viewer.camera;const p=viewer.scene.pickPosition(new Cesium.Cartesian2(viewer.canvas.clientWidth/2,viewer.canvas.clientHeight/2));if(p){const r=Cesium.Cartesian3.distance(c.position,p);c.flyToBoundingSphere(new Cesium.BoundingSphere(p,1),{offset:new Cesium.HeadingPitchRange(0,c.pitch,r),duration:.8})}else c.flyTo({destination:c.position,orientation:{heading:0,pitch:c.pitch,roll:0},duration:.8})};
+$('bTop').onclick=()=>{const c=viewer.camera;const p=viewer.scene.pickPosition(new Cesium.Cartesian2(viewer.canvas.clientWidth/2,viewer.canvas.clientHeight/2));if(p){const r=Math.max(500,Cesium.Cartesian3.distance(c.position,p));c.flyToBoundingSphere(new Cesium.BoundingSphere(p,1),{offset:new Cesium.HeadingPitchRange(c.heading,-Math.PI/2+.001,r),duration:1})}};
+$('bHome').onclick=()=>home();
+
+/* search */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\bav\b\.?/g,'avenue').replace(/\bch\b\.?/g,'chemin').replace(/\bpl\b\.?/g,'place').replace(/\brte\b\.?/g,'route').replace(/['’-]/g,' ').replace(/\s+/g,' ').trim();
+let SIDX=[],RES=[],kSel=0;
+function buildIndex(){const by=new Map();ADDR.forEach(a=>{if(!by.has(a[0]))by.set(a[0],[]);by.get(a[0]).push(a)});
+ STREETS.forEach((s,i)=>{const pts=by.get(i);if(!pts)return;const m=pts[Math.floor(pts.length/2)];SIDX.push({k:norm(s[0]),label:s[0],sub:s[1],lon:m[2],lat:m[3],street:i,pts})});
+ MARKS.forEach(m=>SIDX.push({k:norm(m[0]),label:m[0],sub:'Lieu',lon:m[1],lat:m[2]}));
+ B.forEach((b,i)=>{if(b[2])SIDX.push({k:norm(b[2]),label:b[2],sub:CLASSFR[b[3]]||'Bâtiment',lon:b[0],lat:b[1],bid:i})})}
+function search(q){q=norm(q);if(q.length<2){RES=[];return render()}const num=(q.match(/\b(\d+[a-z]?)\b/)||[])[1];const words=q.replace(/\b\d+[a-z]?\b/,'').trim().split(' ').filter(Boolean);
+ const hits=[];for(const e of SIDX){if(!words.every(w=>e.k.includes(w)))continue;hits.push([(e.k.startsWith(words[0]||'')?0:1)+(e.street!=null?0:.5)+e.k.length/200,e])}
+ hits.sort((a,b)=>a[0]-b[0]);RES=[];
+ for(const[,e] of hits){if(RES.length>=8)break;if(e.street!=null&&num){for(const a of e.pts.filter(a=>String(a[1]).toLowerCase().startsWith(num)).sort((a,b)=>String(a[1]).length-String(b[1]).length).slice(0,4))RES.push({label:addrText(a),sub:STREETS[a[0]][1],lon:a[2],lat:a[3],bid:a[4]})}else RES.push(e)}
+ kSel=0;render()}
+function render(){const r=$('res');if(!RES.length){r.style.display='none';return}r.innerHTML=RES.map((e,i)=>`<button role="option" data-i="${i}" class="${i===kSel?'k':''}">${esc(e.label)}<small>${esc(e.sub||'')}</small></button>`).join('');r.style.display='block'}
+function go(e){$('res').style.display='none';$('q').blur();if(e.bid!=null&&e.bid>=0)select(e.bid,true);else{select(-1);flyTo(e.lon,e.lat,450)}}
+$('q').addEventListener('input',e=>search(e.target.value));
+$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){kSel=Math.min(RES.length-1,kSel+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){kSel=Math.max(0,kSel-1);render();e.preventDefault()}else if(e.key==='Enter'&&RES[kSel])go(RES[kSel]);else if(e.key==='Escape')$('res').style.display='none'});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(RES[+b.dataset.i])});
+
+window.__L3D={get viewer(){return viewer},bAt,select,openSV};
+start();
+}
+</script>
+</body>
+</html>
