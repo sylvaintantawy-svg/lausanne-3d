@@ -245,7 +245,7 @@ function placeListings(){
 }
 const thumb=(l,k=0)=>M+l.photos[k][0]+'.jpg';
 function fillAnn(i){const l=byL.get(i);
- $('ann').innerHTML=l?`<div class="card"><img src="${thumb(l)}" alt=""><div><span class="pr">${esc(l.priceTxt)}</span><p>${esc(l.short)} · ${l.rooms} pièces · ${l.surf} m² · ${esc(l.floor)}</p><button data-pres="${l.id}">Présenter le bien</button></div></div>`:'<div class="empty">Aucune annonce de l\'agence dans ce bâtiment.</div>'}
+ $('ann').innerHTML=l?`<div class="card"><img src="${thumb(l)}" alt=""><div><span class="pr">${esc(l.priceTxt)}</span><p>${esc(l.short)} · ${l.rooms} pièces · ${l.surf} m² · ${esc(l.floor)}<br><em style="color:var(--ag);font-style:normal">Emplacement fictif pour la démo : l'adresse réelle est communiquée par l'agence.</em></p><button data-pres="${l.id}">Présenter le bien</button></div></div>`:'<div class="empty">Aucune annonce de l\'agence dans ce bâtiment.</div>'}
 $('ann').addEventListener('click',e=>{const b=e.target.closest('[data-pres]');if(b)present(b.dataset.pres)});
 $('bList').onclick=()=>{const L=$('list');const on=!L.classList.contains('open');L.classList.toggle('open',on);
  if(on)L.innerHTML='<h3>Biens Bernard Nicod sur la carte</h3>'+LISTINGS.map(l=>`<button class="lc" data-go="${l.id}"><img src="${thumb(l)}" alt=""><span><b>${esc(l.priceTxt)}</b><small>${esc(l.short)}</small></span></button>`).join('')+SOON.map(s=>`<div class="lc soon"><span><b>${esc(s[1])}</b><small>${esc(s[0])} · à intégrer</small></span></div>`).join('')};
@@ -308,7 +308,7 @@ function select(i,fly,pt){sel=i;highlight(i);if(i<0){$('sheet').classList.remove
  $('reg').innerHTML=rg;
  const ph=PH[i];const fg=$('pho');if(ph){fg.innerHTML=`<img alt="Photo de rue du bâtiment" src="../../ph/${i}.jpg"><figcaption>Photo ${esc(ph[2])} · <a href="https://www.mapillary.com/app/?pKey=${esc(ph[0])}" target="_blank" rel="noopener">Mapillary${ph[1]?' / '+esc(ph[1]):''}</a> · CC BY-SA</figcaption>`;fg.style.display='block'}else{fg.innerHTML='';fg.style.display='none'}
  $('adr').innerHTML=ad.length?ad.slice(0,14).map(a=>`<span>${esc(addrText(a))}</span>`).join('')+(ad.length>14?`<span>+${ad.length-14}</span>`:''):'<span>Aucune adresse officielle</span>';
- fillAnn(i);$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
+ fillAnn(i);{const A=$('ann'),S=$('sheet');if(byL.get(i)){S.insertBefore(A,$('pho').nextSibling)}else{S.appendChild(A)}}$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
 const addrText=a=>`${STREETS[a[0]][0]} ${a[1]}`;
 function flyTo(lon,lat,dist,alt){const g=(alt||450)+GEOID;const off=dist||300;const h=viewer.camera.heading;
  viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(lon,lat,g+10),20),{offset:new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-30),off),duration:1.6})}
