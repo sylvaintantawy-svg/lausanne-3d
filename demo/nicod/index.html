@@ -151,8 +151,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
   <div class="stats" id="sts"></div>
   <div id="reg"></div>
   <h3>Adresses</h3><div id="adr"></div>
-  <h3>Annonces dans ce bâtiment</h3>
-  <div id="ann"><div class="empty">Aucune annonce dans ce bâtiment.</div></div>
+  <div id="annW"><h3>Annonces dans ce bâtiment</h3>
+  <div id="ann"><div class="empty">Aucune annonce dans ce bâtiment.</div></div></div>
 </aside>
 
 <div id="demo" class="glass"><b>Démo privée · Bernard Nicod</b><span>Emplacement fictif · non contractuel</span></div>
@@ -308,7 +308,7 @@ function select(i,fly,pt){sel=i;highlight(i);if(i<0){$('sheet').classList.remove
  $('reg').innerHTML=rg;
  const ph=PH[i];const fg=$('pho');if(ph){fg.innerHTML=`<img alt="Photo de rue du bâtiment" src="../../ph/${i}.jpg"><figcaption>Photo ${esc(ph[2])} · <a href="https://www.mapillary.com/app/?pKey=${esc(ph[0])}" target="_blank" rel="noopener">Mapillary${ph[1]?' / '+esc(ph[1]):''}</a> · CC BY-SA</figcaption>`;fg.style.display='block'}else{fg.innerHTML='';fg.style.display='none'}
  $('adr').innerHTML=ad.length?ad.slice(0,14).map(a=>`<span>${esc(addrText(a))}</span>`).join('')+(ad.length>14?`<span>+${ad.length-14}</span>`:''):'<span>Aucune adresse officielle</span>';
- fillAnn(i);{const A=$('ann'),S=$('sheet');if(byL.get(i)){S.insertBefore(A,$('pho').nextSibling)}else{S.appendChild(A)}}$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
+ fillAnn(i);{const A=$('annW'),S=$('sheet');if(byL.get(i)){S.insertBefore(A,$('pho').nextSibling)}else{S.appendChild(A)}}$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
 const addrText=a=>`${STREETS[a[0]][0]} ${a[1]}`;
 function flyTo(lon,lat,dist,alt){const g=(alt||450)+GEOID;const off=dist||300;const h=viewer.camera.heading;
  viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(lon,lat,g+10),20),{offset:new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-30),off),duration:1.6})}
