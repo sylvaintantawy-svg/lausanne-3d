@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Démo Bernard Nicod · Lausanne 3D</title>
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+:root{--panel:rgba(13,18,28,.84);--line:rgba(255,255,255,.14);--ink:#eef1f6;--mute:#9ba7bb;--acc:#ffb547}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b1018;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.glass{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
+#map{position:fixed;inset:0}
+.cesium-viewer-bottom{left:auto!important;right:6px;bottom:4px!important}
+.cesium-widget-credits{font-size:10px}
+#top{position:fixed;z-index:5;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{border-radius:14px;padding:9px 13px;flex:none}
+#brand h1{font-size:19px}#brand p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+#sbox{position:relative;flex:1;max-width:460px}
+#q{width:100%;height:48px;border-radius:14px;padding:0 14px 0 40px;font-size:16px;outline:none}
+#q::placeholder{color:var(--mute)}
+#sbox svg{position:absolute;z-index:2;left:13px;top:15px;width:18px;height:18px;opacity:.7;pointer-events:none}
+#res{position:absolute;top:54px;left:0;right:0;border-radius:14px;overflow:hidden auto;display:none;max-height:60vh}
+#res button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;min-height:44px}
+#res button:last-child{border-bottom:0}#res button:hover,#res button.k{background:rgba(255,181,71,.14)}
+#res small{display:block;color:var(--mute);font-size:12px}
+@media(max-width:640px){#brand{display:none}}
+#tools{position:fixed;z-index:4;right:10px;top:68px;display:flex;flex-direction:column;gap:8px}
+#tools button{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:600}
+#tools button.on{background:var(--acc);color:#111;border-color:transparent}
+#tools svg{width:21px;height:21px}
+#hint{position:fixed;z-index:4;left:50%;top:70px;transform:translateX(-50%);border-radius:12px;padding:9px 14px;font-size:13px;display:none;max-width:calc(100% - 90px);text-align:center}
+#help{position:fixed;z-index:3;left:10px;bottom:10px;border-radius:12px;padding:8px 12px;font-size:12px;color:var(--mute);max-width:calc(100% - 150px)}
+#help b{color:var(--ink);font-weight:600}
+#eraL{position:fixed;z-index:3;left:10px;bottom:52px;border-radius:12px;padding:9px 12px;font-size:12px;display:none;line-height:1.7}
+#eraL b{display:block;font-weight:600;margin-bottom:2px}#eraL i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+#load{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);border-radius:16px;padding:18px;text-align:center}
+#load b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:6px}
+#load p{margin:0;color:var(--mute);font-size:13px}
+#keyf{display:none;margin-top:12px;gap:8px}
+#keyf input{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 10px;font-size:15px}
+#keyf button{height:44px;border-radius:10px;border:0;background:var(--acc);color:#111;font-weight:600;padding:0 14px}
+/* sheet */
+#sheet{position:fixed;z-index:7;left:10px;right:10px;bottom:10px;max-width:410px;max-height:64vh;overflow:auto;border-radius:20px;padding:18px;transform:translateY(120%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#sheet.open{transform:none}
+#sheet h2{font-size:23px;padding-right:48px}
+#sub{color:var(--mute);margin:6px 0 14px}
+#x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:21px;z-index:2}
+#pho{margin:-18px -18px 14px;display:none}#pho img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px 20px 0 0;background:#222}
+#pho figcaption{font-size:11px;color:var(--mute);padding:6px 18px 0}#pho a{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.stats b{display:block;font:700 20px/1.1 "Inter Tight",sans-serif}.stats span{font-size:12px;color:var(--mute)}
+#sheet h3{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 8px;font-family:Inter,sans-serif}
+.rows{display:grid;gap:6px;margin-bottom:14px}.r{display:grid;grid-template-columns:4.2em 1fr 2.4em;align-items:center;gap:8px;font-size:13px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-bottom:14px}.kv span{color:var(--mute)}
+#adr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}#adr span{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px}
+.act{display:flex;gap:8px;margin-bottom:14px}.act button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:600}
+.act button.p{background:var(--acc);color:#111;border-color:transparent}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mute);font-size:13px}
+@media(min-width:760px){#sheet{left:auto;right:66px;top:68px;bottom:auto;transform:translateX(140%);max-height:calc(100vh - 90px)}#sheet.open{transform:none}}
+/* street view */
+#sv{position:fixed;z-index:9;inset:0;display:none;background:#000}
+#sv.open{display:block}
+#pano{position:absolute;inset:0}
+#svx{position:absolute;z-index:3;top:12px;right:12px;height:46px;border-radius:13px;padding:0 16px;font-weight:600;display:flex;align-items:center;gap:8px}
+#svt{position:absolute;z-index:3;top:12px;left:12px;border-radius:12px;padding:8px 12px;font-size:13px;max-width:60%}
+@media(min-width:900px){#sv.open{left:auto;width:55vw;border-left:1px solid var(--line)}}
+/* démo agence */
+:root{--ag:#c9a96e}
+#demo{position:fixed;z-index:4;left:10px;top:66px;border-radius:12px;padding:7px 12px;font-size:12px;display:flex;flex-direction:column}
+#demo b{color:var(--ag);font-weight:600}#demo span{color:var(--mute)}
+@media(max-width:640px){#demo{top:auto;bottom:52px}}
+#bList{position:fixed;z-index:4;right:10px;top:338px;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--line)}
+#bList svg{width:21px;height:21px}#bList span{position:absolute;top:-6px;right:-6px;background:var(--ag);color:#111;border-radius:999px;font-size:11px;font-weight:700;min-width:19px;height:19px;display:grid;place-items:center}
+#list{position:fixed;z-index:6;right:66px;top:338px;width:min(340px,calc(100vw - 86px));border-radius:16px;padding:10px;display:none;max-height:60vh;overflow:auto}
+#list.open{display:block}#list h3{font-size:13px;color:var(--mute);margin:4px 6px 8px;font-family:Inter,sans-serif}
+.lc{display:flex;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;align-items:center}
+.lc img{width:84px;height:62px;object-fit:cover;border-radius:10px;flex:none;background:#222}
+.lc b{display:block;font:700 16px "Inter Tight",sans-serif}.lc small{display:block;color:var(--mute);font-size:12px}
+.lc.soon{opacity:.55;cursor:default}
+.card{border:1px solid var(--ag);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.card div{padding:12px}.card .pr{font:700 24px "Inter Tight",sans-serif;color:var(--ag)}
+.card p{margin:4px 0 10px;color:var(--mute);font-size:13px}
+.card button{width:100%;height:48px;border-radius:12px;border:0;background:var(--ag);color:#111;font-weight:700;font-size:16px}
+/* présentation */
+#pres{position:fixed;inset:0;z-index:20;background:#0b1018;display:none;flex-direction:column}
+#pres.open{display:flex}
+#pres.see{background:transparent;pointer-events:none}#pres.see>*{pointer-events:auto}
+#pres.see #pBody{background:transparent}
+#pH{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px 16px 8px;background:rgba(11,16,24,.92)}
+#pH small{color:var(--ag);font-weight:600;font-size:12px}#pH h2{font-size:clamp(20px,3.2vw,30px)}#pH p{margin:4px 0 0;color:var(--mute);font-size:14px}
+#pX{flex:none;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);padding:0 16px;font-weight:600}
+#pTabs{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;background:rgba(11,16,24,.92)}
+#pTabs button{flex:none;height:44px;border-radius:999px;border:1px solid var(--line);background:none;padding:0 16px;font-weight:600;color:var(--mute)}
+#pTabs button[aria-selected=true]{background:var(--ag);color:#111;border-color:transparent}
+#pBody{flex:1;overflow:auto;padding:0 16px 20px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{flex:none;width:min(100%,900px);margin:0;scroll-snap-align:center;position:relative}
+.gal img{display:block;width:100%;aspect-ratio:96/50;object-fit:cover;border-radius:14px;background:#222}
+.gal figcaption{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.6)}
+.gal figcaption.v{background:var(--ag);color:#111}
+.gnav{display:flex;gap:8px;margin:10px 0}.gnav button{height:44px;border-radius:12px;border:1px solid var(--line);background:none;padding:0 16px;font-weight:600}
+.gnav span{margin-left:auto;color:var(--mute);font-size:13px;align-self:center}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:10px}.kpi b{display:block;font:700 20px "Inter Tight",sans-serif}.kpi span{font-size:12px;color:var(--mute)}
+.txt{max-width:70ch;color:#d5dbe6}.txt li{margin-bottom:4px}
+.note{font-size:12px;color:var(--mute);border-left:3px solid var(--ag);padding:6px 10px;margin:12px 0}
+.ctl{position:fixed;left:16px;right:16px;bottom:16px;z-index:21;max-width:520px;border-radius:18px;padding:14px}
+.ctl h3{font-size:16px;margin-bottom:6px}.ctl p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--ag)}
+.ctl .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ctl .row button{height:40px;border-radius:10px;border:1px solid var(--line);background:none;padding:0 12px;font-size:13px;font-weight:600}
+.ctl .row button.on{background:var(--ag);color:#111;border-color:transparent}
+.sunv{font:700 22px "Inter Tight",sans-serif;color:var(--ag)}
+.wait{border:1px dashed var(--ag);border-radius:16px;padding:22px;max-width:640px;margin-top:8px}
+.wait b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<header id="top">
+  <div id="brand" class="glass"><h1>Lausanne 3D</h1><p id="st">Chargement…</p></div>
+  <div id="sbox"><input id="q" class="glass" type="search" placeholder="Rue, numéro, lieu…" autocomplete="off" aria-label="Rechercher une adresse ou un lieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><div id="res" class="glass" role="listbox"></div></div>
+</header>
+<div id="tools">
+  <button id="bWalk" class="glass" title="Street View : touchez un point" aria-label="Mode Street View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4.5" r="2.2"/><path d="M12 7.5v6M8.5 10.5h7M12 13.5l-3 7M12 13.5l3 7"/></svg></button>
+  <button id="bEra" class="glass" title="Époque de construction" aria-label="Colorer par époque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+  <button id="bNorth" class="glass" title="Nord en haut" aria-label="Nord en haut"><svg viewBox="0 0 24 24"><path d="M12 2l4 10h-8z" fill="#ff5b4a"/><path d="M12 22l-4-10h8z" fill="currentColor" opacity=".6"/></svg></button>
+  <button id="bTop" class="glass" title="Vue du dessus">2D</button>
+  <button id="bHome" class="glass" title="Recentrer" aria-label="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+</div>
+<div id="hint" class="glass">Touchez une rue pour ouvrir Street View</div>
+<div id="eraL" class="glass"><b>Année de construction</b><div><i style="background:#9e4dbd"></i>avant 1919</div><div><i style="background:#4d73d9"></i>1919–1945</div><div><i style="background:#33b3bf"></i>1946–1970</div><div><i style="background:#73cc59"></i>1971–1990</div><div><i style="background:#f2c740"></i>1991–2010</div><div><i style="background:#fa6b40"></i>après 2010</div></div>
+<div id="help" class="glass"></div>
+<div id="load" class="glass"><b>Lausanne 3D</b><p id="lt">Chargement de la ville…</p><form id="keyf"><input id="keyi" placeholder="Clé Google Maps (AIza…)" autocomplete="off"><button>OK</button></form></div>
+
+<aside id="sheet" class="glass" aria-live="polite">
+  <button id="x" aria-label="Fermer">×</button>
+  <figure id="pho"></figure>
+  <h2 id="tt"></h2><p id="sub"></p>
+  <div class="act"><button class="p" id="goSV">Street View</button><button id="goFly">Zoomer</button></div>
+  <div class="stats" id="sts"></div>
+  <div id="reg"></div>
+  <h3>Adresses</h3><div id="adr"></div>
+  <h3>Annonces dans ce bâtiment</h3>
+  <div id="ann"><div class="empty">Aucune annonce dans ce bâtiment.</div></div>
+</aside>
+
+<div id="demo" class="glass"><b>Démo privée · Bernard Nicod</b><span>Emplacement fictif · non contractuel</span></div>
+<button id="bList" class="glass" aria-label="Biens de l'agence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/></svg><span id="nList">1</span></button>
+<div id="list" class="glass" aria-live="polite"></div>
+
+<section id="pres" aria-modal="true" role="dialog" aria-labelledby="pT">
+ <header id="pH"><div><small id="pK"></small><h2 id="pT"></h2><p id="pS"></p></div><button id="pX" aria-label="Fermer la présentation">✕ Carte</button></header>
+ <nav id="pTabs" role="tablist"></nav>
+ <div id="pBody"></div>
+</section>
+
+<div id="sv"><div id="pano"></div><div id="svt" class="glass"></div><button id="svx" class="glass">✕ Retour 3D</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Cesium.js"></script>
+<script>
+{
+const KEY_EMBED='AIzaSyCs4hf6kJSgLdgaQNkGTNPHadrQntVBb_g';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOBILE=matchMedia('(pointer:coarse)').matches;
+$('help').innerHTML=MOBILE?'<b>1 doigt</b> se déplacer · <b>2 doigts</b> zoom et rotation · <b>toucher</b> un immeuble':'<b>Clic gauche</b> se déplacer · <b>Ctrl + glisser</b> ou <b>clic droit</b> incliner/tourner · <b>molette</b> zoom · <b>clic</b> sur un immeuble';
+let KEY=KEY_EMBED;try{KEY=new URLSearchParams(location.search).get('key')||KEY||localStorage.getItem('gkey')||''}catch(e){}
+const GEOID=50;
+const MARKS=[["Cathédrale",6.6354,46.5226],["Gare de Lausanne",6.6292,46.517],["Flon",6.6303,46.5207],["Château d'Ouchy",6.6274,46.5067],["Musée Olympique",6.6341,46.5087],["Palais de Rumine",6.6338,46.5236],["Plateforme 10",6.6244,46.5184],["Tour de Sauvabelin",6.6385,46.5353],["CHUV",6.6423,46.5255],["Château Saint-Maire",6.6357,46.5248],["Beau-Rivage Palace",6.6304,46.5079],["Opéra",6.637,46.5181],["Montbenon",6.6267,46.5203],["Tribunal fédéral",6.6442,46.5197],["Pont Bessières",6.6378,46.5212],["Tour Bel-Air",6.6283,46.5222]];
+const GKLAS={1110:'Maison individuelle',1121:'Maison à 2 logements',1122:"Immeuble d'habitation",1130:'Habitat communautaire',1211:'Hôtel',1212:'Hébergement',1220:'Immeuble de bureaux',1230:'Bâtiment commercial',1231:'Restaurant / bar',1241:'Transports',1242:'Garage',1251:'Bâtiment industriel',1252:'Entrepôt',1261:'Culture / loisirs',1262:'Musée / bibliothèque',1263:'Enseignement / recherche',1264:'Santé',1265:'Salle de sport',1272:'Édifice religieux',1273:'Monument historique',1274:'Autre bâtiment',1275:'Hébergement collectif'};
+const GENH={7500:'Aucun',7501:'Pompe à chaleur (air)',7510:'Géothermie',7511:'Sonde géothermique',7512:'Géothermie',7513:'Pompe à chaleur (eau)',7520:'Gaz',7530:'Mazout',7540:'Bois',7541:'Bois',7542:'Pellets',7543:'Plaquettes de bois',7550:'Rejets thermiques',7560:'Électricité',7570:'Solaire thermique',7580:'Chauffage à distance',7581:'Chauffage à distance',7582:'Chauffage à distance',7598:'Indéterminé',7599:'Autre'};
+const CLASSFR={place_of_worship:'Lieu de culte',museum:'Musée',castle:'Château',attraction:'Lieu emblématique',theatre:'Salle de spectacle',stadium:'Stade',college:'École',hospital:'Santé',town_hall:'Bâtiment public',railway:'Gare',library:'Bibliothèque',lodging:'Hôtel',cinema:'Cinéma',shop:'Commerce',restaurant:'Restaurant',cafe:'Café',office:'Bureaux',bank:'Banque',grocery:'Alimentation',bar:'Bar',pharmacy:'Pharmacie'};
+const ERAC=['#999999','#9e4dbd','#4d73d9','#33b3bf','#73cc59','#f2c740','#fa6b40'];
+
+let viewer,B=[],FP=[],ADDR=[],STREETS=[],byB=new Map(),PH={},GRID=new Map(),sel=-1,selEnt=null,eraPrim=null,walk=false;
+
+function askKey(msg){$('lt').textContent=msg;$('keyf').style.display='flex';$('keyf').onsubmit=e=>{e.preventDefault();const k=$('keyi').value.trim();if(!k)return;try{localStorage.setItem('gkey',k)}catch(_){}KEY=k;$('keyf').style.display='none';start()}}
+
+async function start(){
+ if(!KEY){askKey('Collez votre clé Google Maps pour charger la ville 3D.');return}
+ $('lt').textContent='Chargement de la ville…';
+ Cesium.GoogleMaps.defaultApiKey=KEY;
+ viewer=new Cesium.Viewer('map',{baseLayer:false,baseLayerPicker:false,geocoder:false,globe:false,timeline:false,animation:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,requestRenderMode:true,maximumRenderTimeChange:Infinity,msaaSamples:MOBILE?1:4});
+ const sc=viewer.scene;sc.skyAtmosphere.show=true;sc.backgroundColor=Cesium.Color.fromCssColorString('#a9c3dc');
+ if(MOBILE)viewer.resolutionScale=Math.min(1,1.25/devicePixelRatio*1.6);
+ try{
+  const ts=await Cesium.createGooglePhotorealistic3DTileset({onlyUsingWithGoogleGeocoder:true},{maximumScreenSpaceError:MOBILE?24:12,cacheBytes:MOBILE?256e6:768e6});
+  sc.primitives.add(ts);
+  ts.tileFailed.addEventListener(e=>{console.warn(e);});
+ }catch(e){console.error(e);askKey('La clé Google ne fonctionne pas encore (API « Map Tiles » activée ? facturation ?). Réessayez ou collez une autre clé.');return}
+ const cc=sc.screenSpaceCameraController;cc.minimumZoomDistance=8;cc.maximumZoomDistance=9000;cc.enableCollisionDetection=true;
+ home(0);
+ $('load').style.display='none';$('st').textContent='Google 3D · touchez un immeuble';
+ MARKS.forEach(([n,lo,la])=>viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(lo,la,0),label:{text:n,font:'600 14px Inter, sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#0b1018'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,heightReference:Cesium.HeightReference.CLAMP_TO_3D_TILE,pixelOffset:new Cesium.Cartesian2(0,-28),disableDepthTestDistance:Number.POSITIVE_INFINITY,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,6000),scaleByDistance:new Cesium.NearFarScalar(300,1,5000,.7)},point:{pixelSize:9,color:Cesium.Color.fromCssColorString('#ffb547'),outlineColor:Cesium.Color.fromCssColorString('#111'),outlineWidth:2,heightReference:Cesium.HeightReference.CLAMP_TO_3D_TILE,disableDepthTestDistance:Number.POSITIVE_INFINITY}}));
+ const h=new Cesium.ScreenSpaceEventHandler(sc.canvas);
+ h.setInputAction(ev=>onTap(ev.position),Cesium.ScreenSpaceEventType.LEFT_CLICK);
+ loadData();
+}
+function home(d){viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(6.6278,46.5045,820),orientation:{heading:Cesium.Math.toRadians(8),pitch:Cesium.Math.toRadians(-24),roll:0},duration:d??1.8})}
+
+async function loadData(){
+ const [b,f,a,p]=await Promise.all(['../../b.json','../../fp.json','../../a.json','../../ph.json'].map(u=>fetch(u).then(r=>r.json()).catch(()=>null)));
+ B=b?b.b:[];FP=f||[];PH=p||{};
+ if(a){STREETS=a.s;ADDR=a.a;for(const x of ADDR){if(x[4]>=0){if(!byB.has(x[4]))byB.set(x[4],[]);byB.get(x[4]).push(x)}}for(const v of byB.values())v.sort((m,n)=>parseFloat(m[1])-parseFloat(n[1]))}
+ FP.forEach((pl,i)=>{if(!pl)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<pl.length;k+=2){x0=Math.min(x0,pl[k]);x1=Math.max(x1,pl[k]);y0=Math.min(y0,pl[k+1]);y1=Math.max(y1,pl[k+1])}
+  for(let gx=Math.floor(x0/.001);gx<=Math.floor(x1/.001);gx++)for(let gy=Math.floor(y0/.001);gy<=Math.floor(y1/.001);gy++){const k=gx+','+gy;if(!GRID.has(k))GRID.set(k,[]);GRID.get(k).push(i)}});
+ buildIndex();$('st').textContent=`${B.length.toLocaleString('fr-CH')} bâtiments · ${ADDR.length.toLocaleString('fr-CH')} adresses`;
+ placeListings();
+}
+
+/* ===== Annonces de l'agence (démo) ===== */
+const M='media/';
+const LISTINGS=[{
+ id:'1292068',bid:5731,ref:'62039-25-101-06',agency:'Bernard Nicod · Lausanne Gare',contact:'Kevin Helou · 021 331 18 54',
+ title:'Somptueux attique de 7 pièces en première ligne du lac',short:'Attique 7 pièces · Ouchy',
+ price:4930000,priceTxt:'CHF 4 930 000',rooms:'7',beds:3,baths:3,surf:255,surfW:274,floor:'9e et dernier étage',year:1966,npa:'1007 Lausanne',
+ url:'https://www.immobilier.ch/fr/acheter/appartement/vaud/lausanne/bernard-nicod-lausanne-gare-2654/somptueux-attique-7-piecesen-premiere-ligne-lac-1292068',
+ parking:'2 places en tandem, garage sécurisé : CHF 70 000 en sus',
+ points:['Attique traversant, plein sud, au 9e et dernier étage','Terrasse avec vue panoramique sur le lac et les Alpes','Vue nord sur la ville et ses quartiers','Piscine sur le toit et service de conciergerie','3 chambres, 3 salles de bain, cave incluse'],
+ photos:[['31672063','Vue aérienne du quartier','r'],['31672072','Piscine sur le toit','r'],['31672066','Piscine sur le toit','r'],['31672065','Terrasse, état actuel','r'],['31672077','Terrasse aménagée','v'],['31672062','Bibliothèque, état actuel','r'],['31672070','Bibliothèque aménagée','v'],['31672064','Salle à manger, état actuel','r'],['31672067','Salle à manger aménagée','v'],['31672068','Cuisine','v'],['31672061','Chambre','r'],['31672069','Salle de bain','v']],
+ video:null
+}];
+const SOON=[['Appartement 5 pièces · adresse de prestige','CHF 2 830 000 · 1007'],['Attique 5.5 pièces · à deux pas d\'Ouchy','CHF 2 500 000 · 1006'],['Appartement rénové 5.5 pièces · vue lac','CHF 1 550 000 · 1007'],['Appartement 4.5 pièces · vue lac','CHF 1 400 000 · 1005']];
+const byL=new Map(LISTINGS.map(l=>[l.bid,l]));
+const AG=Cesium.Color.fromCssColorString('#c9a96e');
+function placeListings(){
+ LISTINGS.forEach(l=>{const b=B[l.bid];if(!b||!FP[l.bid])return;
+  viewer.entities.add({polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(FP[l.bid]),classificationType:Cesium.ClassificationType.CESIUM_3D_TILE,material:AG.withAlpha(.55)}});
+  viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(b[0],b[1],b[4]+b[5]+GEOID+6),
+   label:{text:'CHF '+(l.price/1e6).toFixed(2).replace('.',',')+' M  ·  '+l.rooms+' p.',font:'700 15px Inter, sans-serif',fillColor:Cesium.Color.fromCssColorString('#111'),showBackground:true,backgroundColor:AG,backgroundPadding:new Cesium.Cartesian2(10,6),pixelOffset:new Cesium.Cartesian2(0,-30),disableDepthTestDistance:Number.POSITIVE_INFINITY,scaleByDistance:new Cesium.NearFarScalar(200,1.1,6000,.6)},
+   point:{pixelSize:12,color:AG,outlineColor:Cesium.Color.fromCssColorString('#111'),outlineWidth:2,disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+ });
+ $('nList').textContent=LISTINGS.length;viewer.scene.requestRender();
+}
+const thumb=(l,k=0)=>M+l.photos[k][0]+'.jpg';
+function fillAnn(i){const l=byL.get(i);
+ $('ann').innerHTML=l?`<div class="card"><img src="${thumb(l)}" alt=""><div><span class="pr">${esc(l.priceTxt)}</span><p>${esc(l.short)} · ${l.rooms} pièces · ${l.surf} m² · ${esc(l.floor)}</p><button data-pres="${l.id}">Présenter le bien</button></div></div>`:'<div class="empty">Aucune annonce de l\'agence dans ce bâtiment.</div>'}
+$('ann').addEventListener('click',e=>{const b=e.target.closest('[data-pres]');if(b)present(b.dataset.pres)});
+$('bList').onclick=()=>{const L=$('list');const on=!L.classList.contains('open');L.classList.toggle('open',on);
+ if(on)L.innerHTML='<h3>Biens Bernard Nicod sur la carte</h3>'+LISTINGS.map(l=>`<button class="lc" data-go="${l.id}"><img src="${thumb(l)}" alt=""><span><b>${esc(l.priceTxt)}</b><small>${esc(l.short)}</small></span></button>`).join('')+SOON.map(s=>`<div class="lc soon"><span><b>${esc(s[1])}</b><small>${esc(s[0])} · à intégrer</small></span></div>`).join('')};
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const l=LISTINGS.find(x=>x.id==b.dataset.go);$('list').classList.remove('open');select(l.bid,true)});
+
+/* présentation tablette */
+let cur=null,tab='photos',sunOn=false;
+const TABS=[['photos','Photos'],['vue','Vue depuis le bien'],['soleil','Soleil'],['video','Visite vidéo'],['infos','Le bien']];
+function present(id){cur=LISTINGS.find(l=>l.id==id);if(!cur)return;
+ $('pK').textContent=cur.agency;$('pT').textContent=cur.title;$('pS').textContent=`${cur.priceTxt} · ${cur.rooms} pièces · ${cur.surf} m² · ${cur.floor} · ${cur.npa}`;
+ $('pres').classList.add('open');$('sheet').classList.remove('open');showTab('photos')}
+function showTab(t){tab=t;const see=(t==='vue'||t==='soleil');$('pres').classList.toggle('see',see);
+ $('pTabs').innerHTML=TABS.map(([k,v])=>`<button role="tab" aria-selected="${k===t}" data-t="${k}">${v}</button>`).join('');
+ document.querySelectorAll('.ctl').forEach(n=>n.remove());if(t!=='soleil')sunMode(false);
+ const l=cur,b=B[l.bid];
+ if(t==='photos'){$('pBody').innerHTML=`<div class="gal" id="gal">${l.photos.map(p=>`<figure><img src="${M+p[0]}.jpg" alt="${esc(p[1])}" loading="lazy"><figcaption class="${p[2]==='v'?'v':''}">${esc(p[1])}${p[2]==='v'?' · aménagement virtuel (agence)':''}</figcaption></figure>`).join('')}</div><div class="gnav"><button data-g="-1">‹ Précédente</button><button data-g="1">Suivante ›</button><span>${l.photos.length} photos · source : annonce de l'agence</span></div>`}
+ if(t==='infos'){$('pBody').innerHTML=`<div class="kpi"><div><b>${esc(l.priceTxt)}</b><span>prix de vente</span></div><div><b>${l.rooms}</b><span>pièces · ${l.beds} chambres</span></div><div><b>${l.surf} m²</b><span>habitables (${l.surfW} m² pondérés)</span></div><div><b>${l.baths}</b><span>salles de bain</span></div><div><b>${l.year}</b><span>construction</span></div></div><ul class="txt">${l.points.map(p=>`<li>${esc(p)}</li>`).join('')}<li>${esc(l.parking)}</li></ul><p class="note">Référence ${esc(l.ref)} · contact ${esc(l.contact)} · <a href="${l.url}" target="_blank" rel="noopener" style="color:var(--ag)">annonce d'origine</a><br>Démo : le bien est placé sur un immeuble fictif du même secteur (adresse exacte sur demande auprès de l'agence).</p>`}
+ if(t==='video'){$('pBody').innerHTML=l.video?`<video src="${l.video}" controls playsinline style="width:100%;max-width:960px;border-radius:14px"></video><p class="note">Visite générée par IA à partir des photos de l'annonce · non contractuelle.</p>`:`<div class="wait"><b>Visite vidéo IA : en préparation</b><p class="txt">Un travelling de 8 secondes, de la terrasse vers le séjour, généré à partir des photos de l'annonce. Rien n'est ajouté ni déplacé : fenêtres, murs et vue restent ceux des photos.</p></div>`}
+ if(t==='vue'){fromWindow(b);const c=document.createElement('div');c.className='ctl glass';c.innerHTML=`<h3>Vue depuis le dernier étage</h3><p>Simulation dans la ville 3D, à hauteur du toit de l'immeuble de démonstration. Faites glisser pour regarder autour.</p><div class="row"><button data-h="180" class="on">Lac (sud)</button><button data-h="135">Alpes (sud-est)</button><button data-h="0">Ville (nord)</button><button data-h="250">Ouest</button></div>`;document.body.appendChild(c);
+  c.addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(!h)return;c.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x===h));fromWindow(b,+h.dataset.h)});$('pBody').innerHTML=''}
+ if(t==='soleil'){fromWindow(b,180,-38,120);sunMode(true);const c=document.createElement('div');c.className='ctl glass';c.innerHTML=`<h3>Soleil sur le bien</h3><p>Ombres simulées selon la date et l'heure (position du soleil calculée pour Lausanne).</p><div class="sunv" id="sunv"></div><input type="range" id="sh" min="6" max="21" step=".25" value="15" aria-label="Heure"><div class="row" id="sd"><button data-d="2026-12-21">21 déc.</button><button data-d="2026-03-20">20 mars</button><button data-d="2026-06-21" class="on">21 juin</button><button data-d="2026-09-22">22 sept.</button></div>`;document.body.appendChild(c);
+  let day='2026-06-21';const up=()=>setSun(day,+$('sh').value);$('sh').oninput=up;$('sd').onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;day=d.dataset.d;$('sd').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===d));up()};up();$('pBody').innerHTML=''}
+}
+$('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});
+$('pBody').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(!g)return;const G=$('gal');G.scrollBy({left:+g.dataset.g*G.clientWidth*.9,behavior:'smooth'})});
+$('pX').onclick=()=>{$('pres').classList.remove('open','see');document.querySelectorAll('.ctl').forEach(n=>n.remove());sunMode(false);if(cur)select(cur.bid,true)};
+function fromWindow(b,head=180,pitch=-6,back=0){const hgt=b[4]+b[5]+GEOID+2.5;const r=Cesium.Math.toRadians(head);
+ const lat=b[1]-Math.cos(r)*back/111000,lon=b[0]-Math.sin(r)*back/76000;
+ viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(lon,lat,hgt+(back?back*.6:0)),orientation:{heading:r,pitch:Cesium.Math.toRadians(pitch),roll:0},duration:1.6})}
+function sunMode(on){if(!viewer||sunOn===on)return;sunOn=on;viewer.shadows=on;{const P=viewer.scene.primitives;for(let k=0;k<P.length;k++){const p=P.get(k);if(p instanceof Cesium.Cesium3DTileset)p.shadows=on?Cesium.ShadowMode.ENABLED:Cesium.ShadowMode.DISABLED}}
+ if(on){viewer.scene.light=new Cesium.SunLight();viewer.shadowMap.softShadows=true;viewer.shadowMap.size=MOBILE?1024:2048;viewer.shadowMap.maximumDistance=1500}viewer.scene.requestRender()}
+function sunPos(d,lat,lon){const rad=Math.PI/180,J=d/864e5+2440587.5-2451545,M=(357.5291+.98560028*J)*rad,C=(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))*rad,L=M+C+(102.9372*rad)+Math.PI,dec=Math.asin(Math.sin(L)*Math.sin(23.4397*rad)),ra=Math.atan2(Math.sin(L)*Math.cos(23.4397*rad),Math.cos(L)),th=(280.16+360.9856235*J)*rad+lon*rad,H=th-ra,ph=lat*rad;
+ const alt=Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(H)),az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(ph)-Math.tan(dec)*Math.cos(ph));return{alt:alt/rad,az:(az/rad+180)%360}}
+function setSun(day,h){const [y,mo,dd]=day.split('-').map(Number);const off=(mo>3&&mo<10)||(mo===3&&dd>=29)?2:1;const hh=Math.floor(h),mm=Math.round((h-hh)*60);
+ const t=new Date(Date.UTC(y,mo-1,dd,hh-off,mm));viewer.clock.currentTime=Cesium.JulianDate.fromDate(t);viewer.clock.shouldAnimate=false;
+ const b=B[cur.bid],s=sunPos(t,b[1],b[0]);const dir=['N','NE','E','SE','S','SO','O','NO'][Math.round(s.az/45)%8];
+ $('sunv').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · `+(s.alt>0?`soleil à ${Math.round(s.alt)}° (${dir})`+(s.az>90&&s.az<270&&s.alt>3?' · terrasse sud au soleil':''):'soleil couché');viewer.scene.requestRender()}
+function inPoly(x,y,pl){let c=false;for(let i=0,j=pl.length-2;i<pl.length;j=i,i+=2){const xi=pl[i],yi=pl[i+1],xj=pl[j],yj=pl[j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function bAt(lon,lat){const c=GRID.get(Math.floor(lon/.001)+','+Math.floor(lat/.001))||[];for(const i of c)if(inPoly(lon,lat,FP[i]))return i;
+ let best=-1,bd=1e9;for(const i of c){const b=B[i];const d=Math.hypot((b[0]-lon)*76000,(b[1]-lat)*111000);if(d<bd){bd=d;best=i}}return bd<12?best:-1}
+
+function onTap(pos){
+ const sc=viewer.scene;if(!sc.pickPositionSupported)return;
+ const p=sc.pickPosition(pos);if(!p){console.log('tap: no pick');return}const c=Cesium.Cartographic.fromCartesian(p);const lon=Cesium.Math.toDegrees(c.longitude),lat=Cesium.Math.toDegrees(c.latitude);
+ if(walk){setWalk(false);openSV(lat,lon,null);return}
+ const i=bAt(lon,lat);console.log('tap',lon.toFixed(5),lat.toFixed(5),i);select(i,false,{lon,lat});
+}
+function highlight(i){if(selEnt){viewer.entities.remove(selEnt);selEnt=null}if(i<0||!FP[i])return;const pl=FP[i];
+ selEnt=viewer.entities.add({polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(pl),classificationType:Cesium.ClassificationType.CESIUM_3D_TILE,material:Cesium.Color.fromCssColorString('#ffb547').withAlpha(.5)}});viewer.scene.requestRender()}
+let lastTap=null;
+function select(i,fly,pt){sel=i;highlight(i);if(i<0){$('sheet').classList.remove('open');lastTap=pt||null;return}
+ const b=B[i];lastTap={lon:b[0],lat:b[1]};const ad=byB.get(i)||[];
+ const nm=b[2]||(ad[0]?addrText(ad[0]):'Bâtiment');
+ const kind=b[3]?(CLASSFR[b[3]]||''):(b[12]&&GKLAS[b[12]])||'Bâtiment';
+ $('tt').textContent=nm;$('sub').textContent=[kind,ad[0]&&b[2]?addrText(ad[0]):'',ad[0]?STREETS[ad[0][0]][1].replace(/^\d+\s*/,''):''].filter(Boolean).join(' · ');
+ const H=b[5],fl=b[10]||Math.max(1,Math.round((H-1.5)/3.1)),yr=b[8];
+ $('sts').innerHTML=`<div><b>${Math.round(H)} m</b><span>hauteur</span></div><div><b>${b[10]?fl:'~'+fl}</b><span>${b[10]?'étages (registre)':'niveaux estimés'}</span></div><div><b>${yr?(b[9]?yr:'~'+yr):'—'}</b><span>construction</span></div><div><b>${b[11]||'—'}</b><span>logement${b[11]>1?'s':''}</span></div><div><b>${b[4]} m</b><span>altitude</span></div><div><b>${b[6]?b[6].toLocaleString('fr-CH'):'—'} m²</b><span>emprise</span></div>`;
+ let rg='';if(b[14]&&b[11]){const rh=String(b[14]).split(',').map(Number);const mx=Math.max(...rh,1);rg+='<h3>Logements par nombre de pièces</h3><div class="rows">'+rh.map((c,k)=>c?`<div class="r"><span>${k===5?'6 p. +':(k+1)+' p.'}</span><div class="bar"><i style="width:${c/mx*100}%"></i></div><b>${c}</b></div>`:'').join('')+'</div>'}
+ if(b[8]){rg+='<div class="kv">'+(b[15]?`<span>Surfaces</span><b>${b[15]===b[16]?b[15]+' m²':b[15]+' à '+b[16]+' m² (moy. '+b[17]+' m²)'}</b>`:'')+(b[13]&&GENH[b[13]]?`<span>Chauffage</span><b>${GENH[b[13]]}</b>`:'')+'</div>'}
+ $('reg').innerHTML=rg;
+ const ph=PH[i];const fg=$('pho');if(ph){fg.innerHTML=`<img alt="Photo de rue du bâtiment" src="../../ph/${i}.jpg"><figcaption>Photo ${esc(ph[2])} · <a href="https://www.mapillary.com/app/?pKey=${esc(ph[0])}" target="_blank" rel="noopener">Mapillary${ph[1]?' / '+esc(ph[1]):''}</a> · CC BY-SA</figcaption>`;fg.style.display='block'}else{fg.innerHTML='';fg.style.display='none'}
+ $('adr').innerHTML=ad.length?ad.slice(0,14).map(a=>`<span>${esc(addrText(a))}</span>`).join('')+(ad.length>14?`<span>+${ad.length-14}</span>`:''):'<span>Aucune adresse officielle</span>';
+ fillAnn(i);$('sheet').classList.add('open');$('sheet').scrollTop=0;if(fly)flyTo(b[0],b[1],Math.max(160,H*4),b[4])}
+const addrText=a=>`${STREETS[a[0]][0]} ${a[1]}`;
+function flyTo(lon,lat,dist,alt){const g=(alt||450)+GEOID;const off=dist||300;const h=viewer.camera.heading;
+ viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(lon,lat,g+10),20),{offset:new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-30),off),duration:1.6})}
+$('x').onclick=()=>select(-1);
+$('goFly').onclick=()=>{if(sel>=0){const b=B[sel];flyTo(b[0],b[1],Math.max(90,b[5]*2.5),b[4])}};
+$('goSV').onclick=()=>{if(sel>=0){const b=B[sel];const a=(byB.get(sel)||[])[0];openSV(a?a[3]:b[1],a?a[2]:b[0],{lat:b[1],lng:b[0]},$('tt').textContent)}};
+
+/* Street View */
+let gmLoaded=null,pano=null;
+function loadGM(){if(gmLoaded)return gmLoaded;gmLoaded=new Promise((ok,ko)=>{window.__gmok=ok;const s=document.createElement('script');s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&loading=async&callback=__gmok&language=fr&region=CH`;s.onerror=ko;document.head.appendChild(s)});return gmLoaded}
+async function openSV(lat,lng,look,title){
+ $('sv').classList.add('open');$('svt').textContent='Recherche de la vue la plus proche…';
+ try{await loadGM()}catch(e){$('svt').textContent='Street View indisponible (API Maps JavaScript non activée ?)';return}
+ const {StreetViewService,StreetViewPanorama,StreetViewSource}=await google.maps.importLibrary('streetView');
+ if(!pano)pano=new StreetViewPanorama($('pano'),{addressControl:false,fullscreenControl:false,motionTracking:false,motionTrackingControl:false,panControl:!MOBILE,zoomControl:!MOBILE,showRoadLabels:true});
+ new StreetViewService().getPanorama({location:{lat,lng},radius:80,source:StreetViewSource.OUTDOOR,preference:'nearest'},(d,st)=>{
+  if(st!=='OK'){$('svt').textContent='Pas de Street View à moins de 80 m ici';return}
+  pano.setPano(d.location.pano);const p=d.location.latLng;let hd=0;
+  const t=look||{lat,lng};if(look){const y=Math.sin((t.lng-p.lng())*Math.PI/180)*Math.cos(t.lat*Math.PI/180),x=Math.cos(p.lat()*Math.PI/180)*Math.sin(t.lat*Math.PI/180)-Math.sin(p.lat()*Math.PI/180)*Math.cos(t.lat*Math.PI/180)*Math.cos((t.lng-p.lng())*Math.PI/180);hd=Math.atan2(y,x)*180/Math.PI}
+  pano.setPov({heading:hd,pitch:look?12:0});pano.setZoom(look?.6:1);pano.setVisible(true);
+  $('svt').textContent=title||d.location.description||'Street View';});
+}
+$('svx').onclick=()=>{$('sv').classList.remove('open');viewer&&viewer.scene.requestRender()};
+function setWalk(v){walk=v;$('bWalk').classList.toggle('on',v);$('hint').style.display=v?'block':'none'}
+$('bWalk').onclick=()=>setWalk(!walk);
+
+/* era overlay */
+$('bEra').onclick=()=>{const on=!$('bEra').classList.contains('on');$('bEra').classList.toggle('on',on);$('eraL').style.display=on?'block':'none';
+ if(on&&!eraPrim){const inst=[];FP.forEach((pl,i)=>{if(!pl||!B[i])return;const e=B[i][18]||0;if(!e)return;try{inst.push(new Cesium.GeometryInstance({geometry:new Cesium.PolygonGeometry({polygonHierarchy:new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(pl)),height:0,extrudedHeight:1400}),attributes:{color:Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(ERAC[e]).withAlpha(.55))}}))}catch(_){}});
+  eraPrim=viewer.scene.primitives.add(new Cesium.ClassificationPrimitive({geometryInstances:inst,classificationType:Cesium.ClassificationType.CESIUM_3D_TILE,asynchronous:true}))}
+ if(eraPrim)eraPrim.show=on;viewer.scene.requestRender()};
+$('bNorth').onclick=()=>{const c=viewer.camera;const p=viewer.scene.pickPosition(new Cesium.Cartesian2(viewer.canvas.clientWidth/2,viewer.canvas.clientHeight/2));if(p){const r=Cesium.Cartesian3.distance(c.position,p);c.flyToBoundingSphere(new Cesium.BoundingSphere(p,1),{offset:new Cesium.HeadingPitchRange(0,c.pitch,r),duration:.8})}else c.flyTo({destination:c.position,orientation:{heading:0,pitch:c.pitch,roll:0},duration:.8})};
+$('bTop').onclick=()=>{const c=viewer.camera;const p=viewer.scene.pickPosition(new Cesium.Cartesian2(viewer.canvas.clientWidth/2,viewer.canvas.clientHeight/2));if(p){const r=Math.max(500,Cesium.Cartesian3.distance(c.position,p));c.flyToBoundingSphere(new Cesium.BoundingSphere(p,1),{offset:new Cesium.HeadingPitchRange(c.heading,-Math.PI/2+.001,r),duration:1})}};
+$('bHome').onclick=()=>home();
+
+/* search */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\bav\b\.?/g,'avenue').replace(/\bch\b\.?/g,'chemin').replace(/\bpl\b\.?/g,'place').replace(/\brte\b\.?/g,'route').replace(/['’-]/g,' ').replace(/\s+/g,' ').trim();
+let SIDX=[],RES=[],kSel=0;
+function buildIndex(){const by=new Map();ADDR.forEach(a=>{if(!by.has(a[0]))by.set(a[0],[]);by.get(a[0]).push(a)});
+ STREETS.forEach((s,i)=>{const pts=by.get(i);if(!pts)return;const m=pts[Math.floor(pts.length/2)];SIDX.push({k:norm(s[0]),label:s[0],sub:s[1],lon:m[2],lat:m[3],street:i,pts})});
+ MARKS.forEach(m=>SIDX.push({k:norm(m[0]),label:m[0],sub:'Lieu',lon:m[1],lat:m[2]}));
+ B.forEach((b,i)=>{if(b[2])SIDX.push({k:norm(b[2]),label:b[2],sub:CLASSFR[b[3]]||'Bâtiment',lon:b[0],lat:b[1],bid:i})})}
+function search(q){q=norm(q);if(q.length<2){RES=[];return render()}const num=(q.match(/\b(\d+[a-z]?)\b/)||[])[1];const words=q.replace(/\b\d+[a-z]?\b/,'').trim().split(' ').filter(Boolean);
+ const hits=[];for(const e of SIDX){if(!words.every(w=>e.k.includes(w)))continue;hits.push([(e.k.startsWith(words[0]||'')?0:1)+(e.street!=null?0:.5)+e.k.length/200,e])}
+ hits.sort((a,b)=>a[0]-b[0]);RES=[];
+ for(const[,e] of hits){if(RES.length>=8)break;if(e.street!=null&&num){for(const a of e.pts.filter(a=>String(a[1]).toLowerCase().startsWith(num)).sort((a,b)=>String(a[1]).length-String(b[1]).length).slice(0,4))RES.push({label:addrText(a),sub:STREETS[a[0]][1],lon:a[2],lat:a[3],bid:a[4]})}else RES.push(e)}
+ kSel=0;render()}
+function render(){const r=$('res');if(!RES.length){r.style.display='none';return}r.innerHTML=RES.map((e,i)=>`<button role="option" data-i="${i}" class="${i===kSel?'k':''}">${esc(e.label)}<small>${esc(e.sub||'')}</small></button>`).join('');r.style.display='block'}
+function go(e){$('res').style.display='none';$('q').blur();if(e.bid!=null&&e.bid>=0)select(e.bid,true);else{select(-1);flyTo(e.lon,e.lat,450)}}
+$('q').addEventListener('input',e=>search(e.target.value));
+$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){kSel=Math.min(RES.length-1,kSel+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){kSel=Math.max(0,kSel-1);render();e.preventDefault()}else if(e.key==='Enter'&&RES[kSel])go(RES[kSel]);else if(e.key==='Escape')$('res').style.display='none'});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(RES[+b.dataset.i])});
+
+window.__L3D={get viewer(){return viewer},bAt,select,openSV};
+start();
+}
+</script>
+</body>
+</html>
