@@ -163,9 +163,9 @@ function bAt(lon,lat){const c=GRID.get(Math.floor(lon/.001)+','+Math.floor(lat/.
 
 function onTap(pos){
  const sc=viewer.scene;if(!sc.pickPositionSupported)return;
- const p=sc.pickPosition(pos);if(!p)return;const c=Cesium.Cartographic.fromCartesian(p);const lon=Cesium.Math.toDegrees(c.longitude),lat=Cesium.Math.toDegrees(c.latitude);
+ const p=sc.pickPosition(pos);if(!p){console.log('tap: no pick');return}const c=Cesium.Cartographic.fromCartesian(p);const lon=Cesium.Math.toDegrees(c.longitude),lat=Cesium.Math.toDegrees(c.latitude);
  if(walk){setWalk(false);openSV(lat,lon,null);return}
- const i=bAt(lon,lat);select(i,false,{lon,lat});
+ const i=bAt(lon,lat);console.log('tap',lon.toFixed(5),lat.toFixed(5),i);select(i,false,{lon,lat});
 }
 function highlight(i){if(selEnt){viewer.entities.remove(selEnt);selEnt=null}if(i<0||!FP[i])return;const pl=FP[i];
  selEnt=viewer.entities.add({polygon:{hierarchy:Cesium.Cartesian3.fromDegreesArray(pl),classificationType:Cesium.ClassificationType.CESIUM_3D_TILE,material:Cesium.Color.fromCssColorString('#ffb547').withAlpha(.5)}});viewer.scene.requestRender()}
@@ -236,6 +236,7 @@ $('q').addEventListener('input',e=>search(e.target.value));
 $('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){kSel=Math.min(RES.length-1,kSel+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){kSel=Math.max(0,kSel-1);render();e.preventDefault()}else if(e.key==='Enter'&&RES[kSel])go(RES[kSel]);else if(e.key==='Escape')$('res').style.display='none'});
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(RES[+b.dataset.i])});
 
+window.__L3D={get viewer(){return viewer},bAt,select,openSV};
 start();
 }
 </script>
