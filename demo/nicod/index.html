@@ -121,6 +121,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .ctl .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ctl .row button{height:40px;border-radius:10px;border:1px solid var(--line);background:none;padding:0 12px;font-size:13px;font-weight:600}
 .ctl .row button.on{background:var(--ag);color:#111;border-color:transparent}
 .sunv{font:700 22px "Inter Tight",sans-serif;color:var(--ag)}
+.iag{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.iac{margin:0}.iab{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111}
+.iab img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s}.iab .b{opacity:0}.iac.before .b{opacity:1}.iac.before .a{opacity:0}
+.iac figcaption{display:flex;flex-direction:column;gap:3px;padding:8px 2px}.iac figcaption b{font:700 16px 'Inter Tight',sans-serif}.iac figcaption span{color:var(--mute);font-size:13px}
+.tg{display:flex!important;gap:6px;margin-top:6px}.tg button{height:40px;border-radius:999px;border:1px solid var(--line);background:none;padding:0 14px;font-weight:600;font-size:13px;color:var(--mute)}.tg button.on{background:var(--ag);color:#111;border-color:transparent}
 .wait{border:1px dashed var(--ag);border-radius:16px;padding:22px;max-width:640px;margin-top:8px}
 .wait b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:6px}
 </style>
@@ -229,7 +234,8 @@ const LISTINGS=[{
  parking:'2 places en tandem, garage sécurisé : CHF 70 000 en sus',
  points:['Attique traversant, plein sud, au 9e et dernier étage','Terrasse avec vue panoramique sur le lac et les Alpes','Vue nord sur la ville et ses quartiers','Piscine sur le toit et service de conciergerie','3 chambres, 3 salles de bain, cave incluse'],
  photos:[['31672063','Vue aérienne du quartier','r'],['31672072','Piscine sur le toit','r'],['31672066','Piscine sur le toit','r'],['31672065','Terrasse, état actuel','r'],['31672077','Terrasse aménagée','v'],['31672062','Bibliothèque, état actuel','r'],['31672070','Bibliothèque aménagée','v'],['31672064','Salle à manger, état actuel','r'],['31672067','Salle à manger aménagée','v'],['31672068','Cuisine','v'],['31672061','Chambre','r'],['31672069','Salle de bain','v']],
- video:null
+ video:null,
+ ia:[['terrasse','Terrasse à l\'heure dorée','Lumière et ciel simulés. Architecture, vue et mobilier inchangés.'],['bibliotheque','Bibliothèque après rénovation','Projection de travaux : boiseries laquées, éclairage intégré, parquet rafraîchi. Murs et ouvertures inchangés.'],['piscine','Piscine du toit le soir','Ambiance du soir simulée. Piscine, terrasse et mobilier inchangés.']]
 }];
 const SOON=[['Appartement 5 pièces · adresse de prestige','CHF 2 830 000 · 1007'],['Attique 5.5 pièces · à deux pas d\'Ouchy','CHF 2 500 000 · 1006'],['Appartement rénové 5.5 pièces · vue lac','CHF 1 550 000 · 1007'],['Appartement 4.5 pièces · vue lac','CHF 1 400 000 · 1005']];
 const byL=new Map(LISTINGS.map(l=>[l.bid,l]));
@@ -253,7 +259,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
 
 /* présentation tablette */
 let cur=null,tab='photos',sunOn=false;
-const TABS=[['photos','Photos'],['vue','Vue depuis le bien'],['soleil','Soleil'],['video','Visite vidéo'],['infos','Le bien']];
+const TABS=[['photos','Photos'],['ia','Visuels IA'],['vue','Vue depuis le bien'],['soleil','Soleil'],['video','Visite vidéo'],['infos','Le bien']];
 function present(id){cur=LISTINGS.find(l=>l.id==id);if(!cur)return;
  $('pK').textContent=cur.agency;$('pT').textContent=cur.title;$('pS').textContent=`${cur.priceTxt} · ${cur.rooms} pièces · ${cur.surf} m² · ${cur.floor} · ${cur.npa}`;
  $('pres').classList.add('open');$('sheet').classList.remove('open');showTab('photos')}
@@ -262,6 +268,7 @@ function showTab(t){tab=t;const see=(t==='vue'||t==='soleil');$('pres').classLis
  document.querySelectorAll('.ctl').forEach(n=>n.remove());if(t!=='soleil')sunMode(false);
  const l=cur,b=B[l.bid];
  if(t==='photos'){$('pBody').innerHTML=`<div class="gal" id="gal">${l.photos.map(p=>`<figure><img src="${M+p[0]}.jpg" alt="${esc(p[1])}" loading="lazy"><figcaption class="${p[2]==='v'?'v':''}">${esc(p[1])}${p[2]==='v'?' · aménagement virtuel (agence)':''}</figcaption></figure>`).join('')}</div><div class="gnav"><button data-g="-1">‹ Précédente</button><button data-g="1">Suivante ›</button><span>${l.photos.length} photos · source : annonce de l'agence</span></div>`}
+ if(t==='ia'){$('pBody').innerHTML=`<div class="iag">${l.ia.map((x,k)=>`<figure class="iac" data-k="${k}"><div class="iab"><img class="a" src="${M}ia/${x[0]}-ia.jpg" alt="${esc(x[1])}, visuel IA"><img class="b" src="${M}ia/${x[0]}-avant.jpg" alt="${esc(x[1])}, photo d'origine"></div><figcaption><b>${esc(x[1])}</b><span>${esc(x[2])}</span><span class="tg"><button data-ab="b">Photo réelle</button><button data-ab="a" class="on">Visuel IA</button></span></figcaption></figure>`).join('')}</div><p class="note">Visuels générés par IA à partir des photos de l'annonce, non contractuels. Chaque image a été vérifiée : aucun mur, fenêtre, vue ou équipement ajouté.</p>`}
  if(t==='infos'){$('pBody').innerHTML=`<div class="kpi"><div><b>${esc(l.priceTxt)}</b><span>prix de vente</span></div><div><b>${l.rooms}</b><span>pièces · ${l.beds} chambres</span></div><div><b>${l.surf} m²</b><span>habitables (${l.surfW} m² pondérés)</span></div><div><b>${l.baths}</b><span>salles de bain</span></div><div><b>${l.year}</b><span>construction</span></div></div><ul class="txt">${l.points.map(p=>`<li>${esc(p)}</li>`).join('')}<li>${esc(l.parking)}</li></ul><p class="note">Référence ${esc(l.ref)} · contact ${esc(l.contact)} · <a href="${l.url}" target="_blank" rel="noopener" style="color:var(--ag)">annonce d'origine</a><br>Démo : le bien est placé sur un immeuble fictif du même secteur (adresse exacte sur demande auprès de l'agence).</p>`}
  if(t==='video'){$('pBody').innerHTML=l.video?`<video src="${l.video}" controls playsinline style="width:100%;max-width:960px;border-radius:14px"></video><p class="note">Visite générée par IA à partir des photos de l'annonce · non contractuelle.</p>`:`<div class="wait"><b>Visite vidéo IA : en préparation</b><p class="txt">Un travelling de 8 secondes, de la terrasse vers le séjour, généré à partir des photos de l'annonce. Rien n'est ajouté ni déplacé : fenêtres, murs et vue restent ceux des photos.</p></div>`}
  if(t==='vue'){fromWindow(b);const c=document.createElement('div');c.className='ctl glass';c.innerHTML=`<h3>Vue depuis le dernier étage</h3><p>Simulation dans la ville 3D, à hauteur du toit de l'immeuble de démonstration. Faites glisser pour regarder autour.</p><div class="row"><button data-h="180" class="on">Lac (sud)</button><button data-h="135">Alpes (sud-est)</button><button data-h="0">Ville (nord)</button><button data-h="250">Ouest</button></div>`;document.body.appendChild(c);
@@ -270,7 +277,7 @@ function showTab(t){tab=t;const see=(t==='vue'||t==='soleil');$('pres').classLis
   let day='2026-06-21';const up=()=>setSun(day,+$('sh').value);$('sh').oninput=up;$('sd').onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;day=d.dataset.d;$('sd').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===d));up()};up();$('pBody').innerHTML=''}
 }
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)});
-$('pBody').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(!g)return;const G=$('gal');G.scrollBy({left:+g.dataset.g*G.clientWidth*.9,behavior:'smooth'})});
+$('pBody').addEventListener('click',e=>{const ab=e.target.closest('[data-ab]');if(ab){const f=ab.closest('.iac');f.classList.toggle('before',ab.dataset.ab==='b');f.querySelectorAll('[data-ab]').forEach(x=>x.classList.toggle('on',x===ab));return}const g=e.target.closest('[data-g]');if(!g)return;const G=$('gal');G.scrollBy({left:+g.dataset.g*G.clientWidth*.9,behavior:'smooth'})});
 $('pX').onclick=()=>{$('pres').classList.remove('open','see');document.querySelectorAll('.ctl').forEach(n=>n.remove());sunMode(false);if(cur)select(cur.bid,true)};
 function fromWindow(b,head=180,pitch=-6,back=0){const hgt=b[4]+b[5]+GEOID+2.5;const r=Cesium.Math.toRadians(head);
  const lat=b[1]-Math.cos(r)*back/111000,lon=b[0]-Math.sin(r)*back/76000;
